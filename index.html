@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181b">
+<title>Caltrans camera wall</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b6b4b'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='6' width='9' height='9' rx='1'/%3E%3Crect x='17' y='6' width='9' height='9' rx='1'/%3E%3Crect x='6' y='17' width='9' height='9' rx='1'/%3E%3C/g%3E%3Crect x='17' y='17' width='9' height='9' rx='1' fill='%23ffb42e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cwwp2.dot.ca.gov">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<style>
+:root{
+  --road:#14181b; --cell:#0b0e10; --panel:#1c2226; --raised:#273036; --line:#36424a;
+  --text:#edf0f1; --muted:#a3aeb5; --sign:#0b6b4b; --sign-hi:#0f8660; --amber:#ffb42e; --still:#86b4d6; --bad:#ff8a75;
+  --rail:52px; --dw:min(38vw,620px); --gap:6px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--road);color:var(--text);font:400 14px/1.35 Overpass,"Segoe UI",system-ui,sans-serif;display:flex;overflow:hidden;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* rail */
+#rail{flex:none;width:var(--rail);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;z-index:5}
+#rail button{width:44px;height:44px;border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:11px;line-height:1}
+#rail button:hover{background:var(--raised);color:var(--text)}
+#rail #mapBtn{height:64px;gap:4px;align-content:center;color:#fff;background:var(--sign);font-weight:600;margin-bottom:auto}
+#rail #mapBtn:hover{background:var(--sign-hi)}
+
+/* drawer */
+#drawer{flex:none;width:0;overflow:hidden;transition:width .22s ease;position:relative;background:var(--panel)}
+body.open #drawer{width:var(--dw)}
+#drawer:not(.ready){visibility:hidden}
+.dwin{width:var(--dw);height:100%;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.find{padding:10px 12px;display:grid;gap:8px}
+.find input{width:100%;height:38px;padding:2px 12px 0;border-radius:6px;border:1px solid var(--line);background:var(--cell)}
+.find input::placeholder{color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{height:30px;padding:2px 11px 0;border-radius:6px;border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;gap:7px}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--text);border-color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--still);flex:none}
+.dot.v{background:var(--amber)}
+.dot.x{background:none;border:2px solid var(--muted)}
+#mapWrap{flex:1;min-height:0;position:relative;background:#171c20}
+#map{position:absolute;inset:0;font-family:inherit}
+#mapMsg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+#prog{position:absolute;left:10px;top:10px;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px 4px}
+#results{max-height:42%;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
+.note{padding:10px 12px;color:var(--muted)}
+.row{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #2a3338;cursor:grab;user-select:none;-webkit-user-select:none}
+.row:hover{background:var(--raised)}
+.row .n{min-width:0;text-align:left}
+.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row b{font-weight:600}.row small{color:var(--muted);font-size:12px}
+.row .add{height:30px;min-width:44px;padding:2px 10px 0;border-radius:6px;border:1px solid var(--line)}
+.row .add:hover{background:var(--sign);border-color:var(--sign)}
+#card{flex:none;border-top:1px solid var(--line);max-height:46%;overflow:auto;position:relative}
+#card .top{display:flex;gap:12px;padding:12px;cursor:grab;user-select:none;-webkit-user-select:none}
+#card .top img{align-self:flex-start;width:150px;aspect-ratio:320/260;object-fit:contain;background:var(--cell);border-radius:4px;flex:none}
+#card .top>div{min-width:0;display:grid;gap:4px;align-content:start;padding-right:26px}
+#card h2{font-size:15px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+#card p{margin:0;color:var(--muted);font-size:13px}
+#card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.btn{height:34px;padding:2px 13px 0;border-radius:6px;border:1px solid var(--line);white-space:nowrap}
+.btn:hover{background:var(--raised)}
+.btn.go{background:var(--sign);border-color:var(--sign);font-weight:600}
+.btn.go:hover{background:var(--sign-hi)}
+#card .close{position:absolute;right:6px;top:6px;width:34px;height:34px;display:grid;place-items:center;color:var(--muted);z-index:1}
+#grip{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:col-resize;z-index:3;touch-action:none}
+#grip:hover,#grip:focus-visible{background:var(--sign)}
+
+/* wall */
+#wall{flex:1;min-width:0;container:wall/inline-size;overflow:auto}
+#grid{height:100%;display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:var(--gap);padding:var(--gap)}
+.cell{position:relative;min-width:0;min-height:0;background:var(--cell);border-radius:4px;container:cell/size}
+.empty{position:absolute;inset:0;width:100%;border-radius:4px;border:1px dashed var(--line);color:var(--muted);display:grid;place-content:center;justify-items:center;gap:2px}
+.empty b{font-size:22px;font-weight:600;line-height:1.1}
+.empty span{font-size:12px}
+.empty:hover{color:var(--text);border-color:var(--muted)}
+.cell.has .empty{display:none}
+.cell.target .empty{border:2px solid var(--sign-hi);color:var(--text)}
+.tile{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:4px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage{flex:1;min-height:0;min-width:0;position:relative}
+.stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage video{opacity:0;background:var(--cell);transition:opacity .15s}
+.tile.live .stage video{opacity:1}
+.stage .none{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted);padding:8px;font-size:13px}
+.cap{flex:none;height:26px;display:flex;align-items:center;gap:7px;padding:0 8px 0 4px;background:var(--panel);font-size:12.5px;line-height:1.2}
+.cap .shield{flex:none}
+.cap .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;padding-top:2px}
+.cap .age{color:var(--muted);white-space:nowrap;padding-top:2px}
+.cap .age.old{color:var(--bad)}
+.cap .age::after{content:attr(data-s)}
+.cap .st{display:flex;align-items:center;gap:5px;white-space:nowrap;color:var(--muted)}
+.cap .st span{padding-top:2px}
+.tile:not(.live):not(.starting):not(.failed) .cap .st span{display:none}
+.tile.live .st{color:var(--amber);font-weight:700}
+.tile.failed .st{color:var(--bad)}
+.tile.starting .st .dot{animation:bl 1s infinite alternate}
+@keyframes bl{to{opacity:.2}}
+.tile.live .none{display:none}
+.ctl{position:absolute;right:6px;top:6px;display:flex;gap:4px;opacity:0;transition:opacity .12s}
+.ctl button{width:32px;height:32px;border-radius:5px;background:rgba(20,24,27,.88);display:grid;place-items:center}
+.ctl button:hover{background:var(--raised)}
+.ctl button svg{width:17px;height:17px}
+.tile:focus-within .ctl,.tile.active .ctl{opacity:1}
+@media (hover:hover){.tile:hover .ctl{opacity:1}.tile.has-video .stage{cursor:pointer}}
+@media (hover:none){.tile:not(.active) .ctl{pointer-events:none}.ctl button{width:40px;height:40px}}
+/* wide cells: caption moves into the empty space beside the picture */
+@container cell (min-aspect-ratio:17/10) and (min-width:300px){
+  .tile{flex-direction:row-reverse}
+  .cap{width:min(30%,170px);height:auto;flex-direction:column;align-items:flex-start;gap:5px;padding:8px;font-size:13px}
+  .cap .nm{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+  .cap .age{order:3}.cap .age::after{content:attr(data-l)}.cap .st{order:4;margin-top:auto;white-space:normal}
+  .tile .cap .st span{display:inline!important}
+}
+/* dragging + placing */
+body.dragging,body.dragging *{cursor:grabbing!important}
+body.dragging .cell,body.placing .cell{outline:1px solid var(--sign-hi);outline-offset:-1px}
+.cell.over{outline:3px solid var(--amber)!important;outline-offset:-3px!important;z-index:1}
+.cell.over::after{content:"Slot " attr(data-n);position:absolute;inset:0;background:rgba(20,24,27,.55);display:grid;place-items:center;font-weight:700;font-size:18px;pointer-events:none;border-radius:4px}
+.cell.over .empty{visibility:hidden}
+body.placing .cell{cursor:pointer}
+body.placing .ctl{display:none}
+#ghost{position:fixed;left:0;top:0;width:170px;z-index:50;pointer-events:none;background:var(--panel);border:2px solid var(--amber);border-radius:5px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#ghost img{display:block;width:100%;aspect-ratio:320/260;object-fit:contain;background:var(--cell)}
+#ghost div{padding:5px 8px 3px;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar{position:fixed;z-index:40;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);background:var(--raised);border:1px solid var(--muted);border-radius:8px;padding:9px 10px 9px 16px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#bar button{font-weight:700;color:var(--amber);padding:6px 8px 4px;white-space:nowrap}
+/* map popup */
+.maplibregl-popup{pointer-events:none;z-index:4}
+.maplibregl-popup-content{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;width:220px;font:inherit}
+.maplibregl-popup-tip{display:none}
+.pp img{display:block;width:100%;aspect-ratio:320/260;object-fit:contain;background:var(--cell)}
+.pp div{padding:7px 10px 6px}.pp b{display:block;font-weight:600;line-height:1.25}.pp small{color:var(--muted);font-size:12px}
+.maplibregl-ctrl-group{background:var(--panel)!important}
+.maplibregl-ctrl-group button+button{border-top-color:var(--line)!important}
+.maplibregl-ctrl-icon{filter:invert(.9)}
+.maplibregl-ctrl-attrib{background:rgba(28,34,38,.85)!important;color:var(--muted)}
+.maplibregl-ctrl-attrib a{color:var(--muted)!important}
+.maplibregl-ctrl-attrib-button{filter:invert(.8)}
+
+/* narrow wall: two scrolling columns */
+@container wall (max-width:640px){
+  #grid{height:auto;grid-template:none/repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+  .cell{aspect-ratio:320/292}
+}
+/* phone: rail becomes a bottom bar, map becomes a sheet */
+@media (max-width:760px){
+  body{flex-direction:column-reverse}
+  #rail{width:100%;height:calc(56px + env(safe-area-inset-bottom));padding:6px 10px env(safe-area-inset-bottom);flex-direction:row;border-right:0;border-top:1px solid var(--line);z-index:20}
+  #rail #mapBtn{width:auto;height:44px;padding:0 18px;grid-auto-flow:column;gap:8px;font-size:14px;margin:0 auto 0 0}
+  #wall{width:100%}
+  :root{--dw:100vw}
+  #drawer,body.open #drawer{position:fixed;left:0;right:0;width:100%;bottom:calc(56px + env(safe-area-inset-bottom));height:78dvh;z-index:15;transition:transform .25s ease,visibility 0s;transform:translateY(0);border-top:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+  body:not(.open) #drawer{transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+  .dwin{border-right:0;width:100%}
+  #grip{display:none}
+  .find input{font-size:16px;height:42px}
+  .row{cursor:default}.row .add{height:40px}.seg button{height:36px}.btn{height:40px}
+  #card .top img{width:120px}
+  #bar{bottom:calc(68px + env(safe-area-inset-bottom));width:max-content}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav id="rail" aria-label="Dashboard controls">
+  <button id="mapBtn" aria-expanded="false" aria-controls="drawer"><svg class="i" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4zM9 4v13M15 7v13"/></svg><span>Map</span></button>
+  <button id="linkBtn" title="Copy layout link" aria-label="Copy layout link"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg></button>
+  <button id="fullBtn" title="Full screen" aria-label="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  <button id="clearBtn" title="Clear all slots" aria-label="Clear all slots"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+</nav>
+<aside id="drawer" aria-label="Camera map">
+  <div class="dwin">
+    <div class="find">
+      <input id="q" type="search" placeholder="Search by route, city or street" aria-label="Search cameras" autocomplete="off" spellcheck="false">
+      <div class="seg" role="group" aria-label="Which cameras to show">
+        <button data-f="all" aria-pressed="true">All <span id="cAll"></span></button>
+        <button data-f="live" aria-pressed="false"><i class="dot v"></i>Live video <span id="cLive"></span></button>
+        <button data-f="still" aria-pressed="false"><i class="dot"></i>Stills only <span id="cStill"></span></button>
+      </div>
+    </div>
+    <div id="results" hidden></div>
+    <div id="mapWrap"><div id="map"></div><div id="mapMsg" hidden></div><div id="prog" role="status" hidden></div></div>
+    <div id="card" hidden></div>
+  </div>
+  <div id="grip" role="separator" aria-orientation="vertical" aria-label="Resize map" tabindex="0"></div>
+</aside>
+<main id="wall"><h1 class="sr">Caltrans camera wall</h1><div id="grid"></div></main>
+<div id="bar" role="status" hidden><span></span><button hidden></button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js"></script>
+<script>
+'use strict';
+const DATA='https://cwwp2.dot.ca.gov/data/', MEDIA='https://wzmedia.dot.ca.gov/', N=16, LIST_TTL=12*3600e3;
+const $=s=>document.querySelector(s), clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const store={get(k){try{return JSON.parse(localStorage.getItem('cctv.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('cctv.'+k,JSON.stringify(v))}catch{}}};
+const phone=matchMedia('(max-width:760px)'), touchOnly=matchMedia('(hover:none)');
+const ICON={
+  pin:'<path d="M7 5v14l12-7z"/>', stop:'<path d="M7 7h10v10H7z"/>',
+  move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ---------- cameras ---------- */
+const cams=new Map();
+let sites=[], listReady=false;
+const imgURL=id=>{const [d,...r]=id.split('.');const s=encodeURIComponent(r.join('.'));return `${DATA}${d}/cctv/image/${s}/${s}.jpg`};
+const validId=id=>typeof id==='string'&&/^d(1[0-2]|[1-9])\.[^/\\]+$/.test(id);
+const stub=id=>({id,n:id.split('.').slice(1).join('.'),r:'',f:0,v:'',stub:true});
+const getCam=id=>cams.get(id)||stub(id);
+function trim(d,x){
+  const l=x.location,s=x.imageData.static,m=/\/image\/([^/]+)\//.exec(s.currentImageURL||'');
+  const la=+l.latitude,lo=+l.longitude;
+  if(!m||!la||!lo)return null;
+  const v=/^https?:\/\/wzmedia\.dot\.ca\.gov\/(.+)$/.exec(x.imageData.streamingVideoURL||'');
+  let n=(l.locationName||'').replace(/\s+/g,' ').trim();
+  // names start with a route and an internal camera number; keep the number searchable but out of the caption
+  const route=/^(I|US|SR)-?\s?\d+\s*:\s*/i;let k='';
+  n=n.replace(/^(T\w+)\s*--\s*|^\((\w+)\)\s*|^(\d+)\s+-\s+/,(_,a,b,e)=>{k=a||b||e;return ''}).replace(route,'').replace(/^\((\w+)\)\s*/,(_,a)=>{k=a;return ''}).replace(route,'')||m[1];
+  return {id:`d${d}.${decodeURIComponent(m[1])}`,n,k,r:l.route||'',p:l.nearbyPlace||'',c:l.county||'',la,lo,f:+s.currentImageUpdateFrequency||0,v:v?v[1]:'',o:x.inService==='true'?0:1,d};
+}
+async function fetchDistrict(d){
+  const r=await fetch(`${DATA}d${d}/cctv/cctvStatusD${String(d).padStart(2,'0')}.json`,{signal:AbortSignal.timeout(30000)});
+  if(!r.ok)throw Error(r.status);
+  return (await r.json()).data.map(x=>{try{return trim(d,x.cctv)}catch{return null}}).filter(Boolean);
+}
+function adopt(list){cams.clear();for(const c of list)cams.set(c.id,c);buildSites();listReady=true;for(const t of tiles.values())t.setCam(getCam(t.id));refreshCounts();applyFilter()}
+async function loadCameras(force){
+  const cached=store.get('list');
+  if(cached?.v===2&&cached.a?.length){adopt(cached.a);if(!force&&Date.now()-cached.t<LIST_TTL)return}
+  const prog=$('#prog');let done=0;const by={},failed=[];
+  if(!cams.size){prog.hidden=false;prog.textContent='Loading camera list…'}
+  await Promise.all(Array.from({length:12},(_,i)=>i+1).map(async d=>{
+    try{by[d]=await fetchDistrict(d)}catch{failed.push(d);by[d]=[...cams.values()].filter(c=>c.d===d)}
+    prog.textContent=`Loading cameras: ${++done} of 12 districts`;
+  }));
+  const all=Object.values(by).flat();prog.hidden=true;
+  if(all.length)adopt(all);
+  if(!failed.length)store.set('list',{v:2,t:Date.now(),a:all});
+  else if(!all.length)say('The Caltrans camera list didn’t load. Check your connection.','Try again',()=>loadCameras(true),0);
+  else say(`Cameras from ${failed.length} of 12 districts didn’t load.`,'Try again',()=>loadCameras(true),12000);
+}
+function buildSites(){
+  const m=new Map();
+  for(const c of cams.values()){const k=c.la.toFixed(4)+','+c.lo.toFixed(4);let s=m.get(k);if(!s)m.set(k,s={la:c.la,lo:c.lo,ids:[]});s.ids.push(c.id)}
+  sites=[...m.values()];
+}
+
+/* ---------- small view helpers ---------- */
+function shield(route){
+  const m=/^(I|US|SR)-?(\d+)/.exec(route||'');const s=el('span','shield');
+  if(!m){s.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="#4b5963"/></svg>';return s}
+  const fs=m[2].length>2?8.5:m[2].length>1?10.5:12.5, t=(y,c)=>`<text x="12" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${c}">${m[2]}</text>`;
+  const body='M4 3Q8 4.800 12 2.500Q16 4.800 20 3Q23.500 9 21 15Q18.500 20 12 22Q5.500 20 3 15Q.5 9 4 3Z';
+  s.innerHTML=`<svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="${m[1]}-${m[2]}">`+(m[1]==='I'
+    ?`<path d="${body}" fill="#1f56a8" stroke="#fff"/><path d="M4 3Q8 4.800 12 2.500Q16 4.800 20 3Q21.300 5.200 21.700 7.300H2.300Q2.700 5.200 4 3Z" fill="#c0303a"/>${t(17,'#fff')}`
+    :m[1]==='US'?`<path d="${body}" fill="#fff" stroke="#111"/>${t(16,'#111')}`
+    :`<path d="M12 1.500C14 6 21.500 7 21.500 14C21.500 19.500 17 22.500 12 22.500C7 22.500 2.500 19.500 2.500 14C2.500 7 10 6 12 1.500Z" fill="#0b6b4b" stroke="#fff"/>${t(17.5,'#fff')}`)+'</svg>';
+  return s;
+}
+const dotCls=c=>'dot'+(c.o?' x':c.v?' v':'');
+const where=c=>[c.p,c.c&&c.c!==c.p?c.c+' County':''].filter(Boolean).join(', ');
+const kind=c=>c.o?'Listed as out of service':c.v?'Live video':'Stills only';
+const every=c=>c.f?`New image every ${c.f===1?'minute':c.f+' min'}`:'Update interval not listed';
+function ago(ms){const s=Math.max(0,ms/1000);return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' hr ago':Math.floor(s/86400)+(s<172800?' day ago':' days ago')}
+let barT,barFn;
+function say(msg,act,fn,ms=6000){
+  const b=$('#bar'),[s,btn]=b.children;clearTimeout(barT);s.textContent=msg;btn.hidden=!act;btn.textContent=act||'';barFn=fn;b.hidden=false;
+  if(ms)barT=setTimeout(hush,ms);
+}
+function hush(){clearTimeout(barT);$('#bar').hidden=true;barFn=null}
+$('#bar button').onclick=()=>{const f=barFn;hush();f&&f()};
+
+/* ---------- a camera in a slot ---------- */
+const tiles=new Map();
+const io=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target._t;if(t){t.visible=e.isIntersecting;t.wake()}}),{root:$('#wall'),rootMargin:'80px'});
+class Tile{
+  constructor(id){
+    this.id=id;this.visible=true;this.miss=0;this.lm=0;this.state='idle';
+    const e=this.el=el('div','tile');e._t=this;
+    this.stage=el('div','stage');this.img=el('img');this.img.draggable=false;this.img.hidden=true;
+    this.none=el('div','none','Loading image…');this.stage.append(this.img,this.none);
+    this.ctl=el('div','ctl');
+    const b=(cls,ic,label,fn)=>{const x=el('button',cls);x.innerHTML=icon(ic);x.title=label;x.setAttribute('aria-label',label);x.onclick=ev=>{ev.stopPropagation();fn()};this.ctl.append(x);return x};
+    this.playB=b('play','stop','Show still image',()=>this.setPaused(!this.paused));
+    b('move','move','Move to another slot',()=>startPlacing(this.id,true));
+    b('rm','x','Remove camera',()=>removeCam(this.id));
+    this.cap=el('div','cap');this.stage.append(this.ctl);e.append(this.stage,this.cap);
+    this.stage.addEventListener('click',()=>{if(placing)return;setActive(this);if(this.cam.v)this.setPaused(!this.paused);else say('This camera only publishes still images.')});
+    e.addEventListener('pointerdown',ev=>{if(ev.pointerType==='mouse'&&!ev.target.closest('button'))armDrag(this.id,ev)});
+    this.setCam(getCam(id));io.observe(e);this.refresh();
+  }
+  setCam(c){
+    const hadVideo=this.cam?.v;this.cam=c;const cap=this.cap;cap.textContent='';
+    this.nm=el('span','nm',c.n);this.nm.title=[c.r,c.n,c.k&&'camera '+c.k,where(c)].filter(Boolean).join(' · ');
+    this.age=el('span','age');this.st=el('span','st');this.stDot=el('i',dotCls(c));this.stTx=el('span');this.st.append(this.stDot,this.stTx);
+    cap.append(shield(c.r),this.nm,this.age,this.st);
+    this.img.alt=`${c.r} ${c.n}, latest still image`;this.playB.hidden=!c.v;this.el.classList.toggle('has-video',!!c.v);
+    this.paint();if(!hadVideo&&c.v)this.sync();
+  }
+  get awake(){return !document.hidden&&this.visible}
+  /* stills: next check = when Caltrans last changed the file + its interval */
+  due(ms){clearTimeout(this.t);this.t=setTimeout(()=>this.refresh(),ms)}
+  async refresh(){
+    clearTimeout(this.t);
+    if(this.dead||this.busy)return;
+    if(!this.awake||this.state==='live'){this.owed=true;return} // no need for stills behind live video
+    this.busy=true;this.owed=false;const iv=(this.cam.f||5)*60e3;let next=iv;
+    try{
+      const r=await fetch(imgURL(this.id),{cache:'no-cache',signal:AbortSignal.timeout(20000)});
+      if(!r.ok)throw Error(r.status);
+      const lm=Date.parse(r.headers.get('last-modified'))||0;
+      if(!lm||lm!==this.lm){
+        const u=URL.createObjectURL(await r.blob()),probe=new Image();probe.src=u;
+        try{await probe.decode()}catch(e){URL.revokeObjectURL(u);throw e}
+        if(this.dead){URL.revokeObjectURL(u);return}
+        this.img.src=u;this.img.hidden=false;this.none.hidden=true;if(this.url)URL.revokeObjectURL(this.url);
+        this.url=u;this.lm=lm;this.miss=0;this.err=0;
+        if(lm)next=clamp(lm+iv+8000-Date.now(),15000,iv+10000);
+      }else{this.err=0;this.miss++;next=this.miss<=3?20000:iv}
+    }catch{
+      this.err=(this.err||0)+1;next=Math.min(iv,this.err*30000);
+      if(!this.url){this.none.hidden=false;this.none.textContent=navigator.onLine===false?'You’re offline':'Caltrans has no image for this camera right now'}
+    }finally{this.busy=false}
+    if(!this.dead){this.nextAt=Date.now()+next;this.due(next);this.paint()}
+  }
+  wake(){if(this.dead)return;if(this.awake&&this.state!=='live'&&(this.owed||Date.now()>(this.nextAt||0)))this.refresh();this.sync()}
+  /* live video: plays by default; a few streams start at a time so slow ones don't hold up the rest */
+  setPaused(on){this.paused=on;this.failed=false;this.fails=0;clearTimeout(this.rt);this.sync();this.paint();save()}
+  sync(){
+    if(this.dead)return;const want=this.cam.v&&this.awake&&!this.paused&&!this.failed;
+    if(!want){if(this.video)this.stop();else if(!this.failed&&this.state!=='idle')this.set('idle');return}
+    if(this.video)return;
+    if([...tiles.values()].filter(t=>t.video&&t.state==='starting').length<4)this.start();else if(this.state!=='starting')this.set('starting');
+  }
+  set(s){const was=this.state;this.state=s;this.paint();if(was==='starting'&&s!=='starting')pump()}
+  start(){
+    const v=this.video=el('video');v.muted=true;v.playsInline=true;v.autoplay=true;v.disableRemotePlayback=true;
+    v.setAttribute('aria-label',`${this.cam.r} ${this.cam.n}, live video`);this.img.after(v);this.set('starting');
+    const src=MEDIA+this.cam.v,mine=()=>this.video===v;
+    this.gt=setTimeout(()=>mine()&&this.fail(),12000);
+    v.addEventListener('playing',()=>{if(!mine())return;clearTimeout(this.gt);this.pos=v.currentTime;this.posAt=Date.now();this.fails=0;if(this.state!=='live')this.set('live')});
+    if(window.Hls&&Hls.isSupported()){
+      const once={default:{maxTimeToFirstByteMs:9000,maxLoadTimeMs:10000,timeoutRetry:null,errorRetry:null}};
+      const h=this.hls=new Hls({liveSyncDurationCount:2,maxBufferLength:20,backBufferLength:0,manifestLoadPolicy:once});let healed=false;
+      h.on(Hls.Events.ERROR,(_,d)=>{if(!d.fatal||!mine())return;if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!healed){healed=true;h.recoverMediaError()}else this.fail()});
+      h.loadSource(src);h.attachMedia(v);
+    }else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=src;v.addEventListener('error',()=>mine()&&this.fail())}
+    else return this.fail();
+    v.play()?.catch(()=>{});
+  }
+  halt(){clearTimeout(this.gt);const v=this.video;this.video=null;this.hls?.destroy();this.hls=null;if(v){v.removeAttribute('src');v.load();v.remove()}}
+  stop(){this.halt();this.set('idle');if(this.owed)this.wake()}
+  fail(){ // back to the still, then try again after 30 s, 1, 2, 4 and at most 5 min
+    this.halt();this.failed=true;this.fails=(this.fails||0)+1;this.set('failed');if(this.owed)this.refresh();
+    clearTimeout(this.rt);this.rt=setTimeout(()=>{this.failed=false;this.sync()},Math.min(300000,15000*2**this.fails));
+  }
+  watch(){const v=this.video;if(!v||this.state!=='live')return;if(v.currentTime!==this.pos){this.pos=v.currentTime;this.posAt=Date.now()}else if(Date.now()-this.posAt>25000)this.fail()}
+  paint(){
+    const c=this.cam,s=this.state,cl=this.el.classList;
+    for(const k of ['live','starting','failed'])cl.toggle(k,s===k);cl.toggle('paused',!!this.paused);
+    this.stTx.textContent=s==='live'?'LIVE':s==='starting'?'Starting video':s==='failed'?'Video not responding':c.v?(this.paused?'Live paused':'Live video'):c.o?'Out of service':c.stub&&!listReady?'':'Stills only';
+    const l=this.paused?'Play live video':'Show still image';if(this.playB.title!==l||!this.lab){this.lab=1;this.playB.innerHTML=icon(this.paused?'pin':'stop');this.playB.title=l;this.playB.setAttribute('aria-label',l)}
+    if(this.lm){const a=Date.now()-this.lm,iv=(c.f||5)*60e3;const w=s==='live'?'':ago(a);this.age.dataset.l=w;this.age.dataset.s=w.replace('just ','').replace(/ (m|h|d).*/,'$1');this.age.classList.toggle('old',a>iv*3+300e3);this.age.title=`Image from ${new Date(this.lm).toLocaleString()}. ${every(c)}.`}
+  }
+  destroy(){this.dead=true;clearTimeout(this.t);clearTimeout(this.rt);this.halt();pump();io.unobserve(this.el);this.el.remove();if(this.url)URL.revokeObjectURL(this.url)}
+}
+let pumpT;function pump(){clearTimeout(pumpT);pumpT=setTimeout(()=>{for(const t of tiles.values())t.sync()},0)}
+function setActive(t){for(const x of tiles.values())x.el.classList.toggle('active',x===t)}
+setInterval(()=>{if(!document.hidden)for(const t of tiles.values()){t.watch();t.paint()}},5000);
+document.addEventListener('visibilitychange',()=>{for(const t of tiles.values())t.wake()});
+addEventListener('online',()=>{for(const t of tiles.values()){t.owed=true;t.wake()}});
+
+/* ---------- the 16 slots ---------- */
+let slots=Array(N).fill(null), target=null, placing=null;
+const cells=Array.from({length:N},(_,i)=>{
+  const c=el('div','cell');c.dataset.i=i;c.dataset.n=i+1;
+  const b=el('button','empty');b.setAttribute('aria-label',`Slot ${i+1}, empty. Choose a camera`);b.append(el('b','',i+1),el('span','','Add camera'));
+  b.onclick=()=>{if(placing)return;target=i;openDrawer(true);renderWall()};
+  c.append(b);c.addEventListener('click',e=>{if(!placing)return;e.stopPropagation();const p=placing;stopPlacing();put(p.id,i)},true);
+  $('#grid').append(c);return c;
+});
+function renderWall(){
+  for(const [id,t] of tiles)if(!slots.includes(id)){t.destroy();tiles.delete(id)}
+  slots.forEach((id,i)=>{
+    const c=cells[i];c.classList.toggle('has',!!id);
+    if(id){let t=tiles.get(id);if(!t)tiles.set(id,t=new Tile(id));if(t.el.parentNode!==c){c.append(t.el);t.video?.play()?.catch(()=>{})}}
+  });
+  if(target!=null&&slots[target])target=null;
+  cells.forEach((c,i)=>c.classList.toggle('target',i===target));
+  drawPlaced();refreshAddLabels();
+}
+const pausedIds=()=>[...tiles.values()].filter(t=>t.paused).map(t=>t.id);
+function save(){store.set('layout',{s:slots,x:pausedIds()})}
+function change(next,msg){const old=slots,still=pausedIds();slots=next;renderWall();save();if(msg)say(msg,'Undo',()=>{slots=old;renderWall();still.forEach(p=>{const t=tiles.get(p);if(t&&!t.paused)t.setPaused(true)});save()})}
+function put(id,i){
+  const from=slots.indexOf(id);if(from===i)return;
+  const next=slots.slice(),had=next[i];next[i]=id;if(from>=0)next[from]=had;
+  change(next,had&&from<0?`Replaced ${getCam(had).n} in slot ${i+1}.`:null);
+}
+const nextSlot=()=>target!=null&&!slots[target]?target:slots.indexOf(null);
+function add(id){
+  if(slots.includes(id))return say(`Already in slot ${slots.indexOf(id)+1}.`);
+  const i=nextSlot();if(i<0)return startPlacing(id);
+  put(id,i);cells[i].scrollIntoView({block:'nearest'});if(phone.matches)say(`Added to slot ${i+1}.`,'View',()=>openDrawer(false));
+}
+function removeCam(id){const i=slots.indexOf(id),next=slots.slice();next[i]=null;change(next,`Removed ${getCam(id).n}.`)}
+function startPlacing(id,moving){placing={id};document.body.classList.add('placing');if(phone.matches)openDrawer(false);say(`${moving?'Moving':'Placing'} ${getCam(id).n}. Choose a slot.`,'Cancel',stopPlacing,0)}
+function stopPlacing(){placing=null;document.body.classList.remove('placing');hush()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&placing)stopPlacing()});
+$('#clearBtn').onclick=()=>{if(slots.some(Boolean))change(Array(N).fill(null),'Cleared all slots.')};
+
+/* ---------- dragging (pointer events, because map dots live on a canvas) ---------- */
+let drag=null;
+function armDrag(id,e){if(placing||e.button)return;drag={id,x:e.clientX,y:e.clientY,p:e.pointerId}}
+function overCell(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell')}
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.p)return;
+  if(!drag.g){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    const g=drag.g=el('div');g.id='ghost';const im=el('img');im.alt='';im.src=tiles.get(drag.id)?.url||imgURL(drag.id);g.append(im,el('div','',getCam(drag.id).n));
+    document.body.append(g);document.body.classList.add('dragging');popup?.remove();getSelection()?.removeAllRanges();
+  }
+  drag.g.style.transform=`translate(${Math.min(e.clientX+12,innerWidth-180)}px,${Math.min(e.clientY+12,innerHeight-170)}px)`;
+  const c=overCell(e);if(c!==drag.c){drag.c?.classList.remove('over');c?.classList.add('over');drag.c=c}
+});
+function endDrag(e,drop){
+  if(!drag||(e.pointerId!=null&&e.pointerId!==drag.p))return;const d=drag;drag=null;if(!d.g)return;
+  d.g.remove();d.c?.classList.remove('over');document.body.classList.remove('dragging');
+  const eat=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>removeEventListener('click',eat,true),0);
+  const c=drop&&overCell(e);if(c)put(d.id,+c.dataset.i);
+}
+addEventListener('pointerup',e=>endDrag(e,true));addEventListener('pointercancel',e=>endDrag(e,false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)endDrag({},false)});
+
+/* ---------- search, filter, card ---------- */
+let filter='all', shown=[], selected=null;
+const norm=s=>s.toLowerCase().replace(/\b(i|us|sr|hwy|highway|route|interstate)[\s-]*(\d+)/g,'$2').replace(/[^a-z0-9]+/g,' ').trim();
+const hay=c=>c.h||(c.h=' '+norm([c.r,c.n,c.k,c.p,c.c].join(' '))+' ');
+const pass=c=>filter==='all'||(filter==='live')===!!c.v;
+function matches(){
+  const raw=$('#q').value.trim(),rt=[...raw.matchAll(/\b(i|us|sr)[\s-]*(\d+)\b/gi)].map(m=>`${m[1].toUpperCase()}-${m[2]}`);
+  const words=norm(raw).split(' ').filter(Boolean);
+  return [...cams.values()].filter(c=>pass(c)&&rt.every(r=>c.r===r)&&words.every(w=>/^\d+$/.test(w)?c.r.endsWith('-'+w)||hay(c).includes(' '+w+' '):hay(c).includes(' '+w)));
+}
+function row(c){
+  const r=el('div','row'),n=el('button','n');n.append(el('b','',c.n),el('small','',where(c)));n.onclick=()=>select([c.id],true);
+  const d=el('i',dotCls(c));d.title=kind(c);const a=el('button','add','Add');a.dataset.id=c.id;a.onclick=()=>add(c.id);
+  r.append(shield(c.r),n,d,a);r.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest('.add'))armDrag(c.id,e)});return r;
+}
+function refreshCounts(){const a=[...cams.values()],v=a.filter(c=>c.v).length,f=n=>n.toLocaleString();$('#cAll').textContent=f(a.length);$('#cLive').textContent=f(v);$('#cStill').textContent=f(a.length-v)}
+let fitT;
+function applyFilter(fit){
+  shown=matches();const q=$('#q').value.trim(),box=$('#results');box.hidden=!q;box.textContent='';
+  if(q){
+    if(!listReady)box.append(el('div','note','Still loading the camera list…'));
+    else if(!shown.length)box.append(el('div','note',filter==='all'?`No cameras match “${q}”. Try a route like I-80 or a city.`:`No ${filter==='live'?'live video':'stills-only'} cameras match “${q}”.`));
+    else{box.append(...shown.slice(0,80).map(row));if(shown.length>80)box.append(el('div','note',`Showing 80 of ${shown.length}. All of them are on the map.`))}
+    box.scrollTop=0;refreshAddLabels();
+  }
+  drawSites();clearTimeout(fitT);
+  if(fit&&q&&shown.length&&map)fitT=setTimeout(()=>{const b=new maplibregl.LngLatBounds();shown.forEach(c=>b.extend([c.lo,c.la]));map.fitBounds(b,{padding:50,maxZoom:13,duration:500})},350);
+}
+let qT;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>applyFilter(true),130)});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));applyFilter()});
+function select(ids,fly){
+  selected=ids;const k=$('#card');k.textContent='';k.hidden=!ids;popup?.remove();drawSelected();if(!ids)return;
+  const x=el('button','close');x.innerHTML=icon('x');x.setAttribute('aria-label','Close');x.onclick=()=>select(null);k.append(x);
+  if(ids.length>1){k.append(el('div','note',`${ids.length} cameras at this spot`),...ids.map(i=>row(getCam(i))))}
+  else{
+    const c=getCam(ids[0]),t=el('div','top'),im=el('img'),d=el('div'),a=el('div','acts');
+    im.src=imgURL(c.id);im.alt='Latest still image';im.draggable=false;im.onerror=()=>{im.style.visibility='hidden'};
+    const go=el('button','btn go');go.dataset.id=c.id;go.dataset.long=1;go.onclick=()=>add(c.id);
+    const ch=el('button','btn','Choose slot');ch.onclick=()=>startPlacing(c.id);a.append(go,ch);
+    d.append(el('h2','',(c.r?c.r+' · ':'')+c.n),el('p','',where(c)),el('p','',`${kind(c)}. ${every(c)}.`),a);t.append(im,d);k.append(t);
+    t.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.target.closest('button'))armDrag(c.id,e)});
+  }
+  refreshAddLabels();
+  if(fly&&map){const c=getCam(ids[0]);map.easeTo({center:[c.lo,c.la],zoom:Math.max(map.getZoom(),12.5),duration:600})}
+}
+function refreshAddLabels(){
+  const n=nextSlot();document.querySelectorAll('[data-id]').forEach(b=>{const at=slots.indexOf(b.dataset.id);
+    b.textContent=b.dataset.long?(at>=0?`In slot ${at+1}`:n<0?'Replace a camera':`Add to slot ${n+1}`):(at>=0?`Slot ${at+1}`:'Add');b.disabled=at>=0});
+}
+
+/* ---------- map ---------- */
+let map=null, mapOK=false, popup=null;
+const fc=f=>({type:'FeatureCollection',features:f}), pt=(lo,la,p)=>({type:'Feature',geometry:{type:'Point',coordinates:[lo,la]},properties:p});
+function siteFeatures(){const ok=new Set(shown.map(c=>c.id));return sites.flatMap((s,i)=>{const ids=s.ids.filter(x=>ok.has(x));return ids.length?[pt(s.lo,s.la,{i,n:ids.length,live:ids.some(x=>cams.get(x).v)?1:0,off:ids.every(x=>cams.get(x).o)?1:0})]:[]})}
+function drawSites(){if(mapOK)map.getSource('sites').setData(fc(siteFeatures()))}
+function drawPlaced(){if(!mapOK)return;const m=new Map();slots.forEach((id,i)=>{const c=id&&cams.get(id);if(!c)return;const k=c.lo+','+c.la;if(m.has(k))m.get(k).properties.t+=','+(i+1);else m.set(k,pt(c.lo,c.la,{t:String(i+1)}))});map.getSource('placed').setData(fc([...m.values()]))}
+function drawSelected(){if(mapOK){const c=selected&&cams.get(selected[0]);map.getSource('sel').setData(fc(c?[pt(c.lo,c.la,{})]:[]))}}
+const siteIds=f=>{const ok=new Set(shown.map(c=>c.id));return sites[f.properties.i].ids.filter(x=>ok.has(x))};
+function mapFailed(m){const x=$('#mapMsg');x.hidden=false;x.textContent=m}
+function initMap(){
+  if(map||!window.maplibregl){if(!map)mapFailed('The map didn’t load. You can still search for cameras above.');return}
+  const view=store.get('view');
+  try{map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/dark',attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,minZoom:4,
+    ...(view?{center:view.c,zoom:view.z}:{bounds:[[-124.6,32.4],[-114,42.1]],fitBoundsOptions:{padding:16}})})}
+  catch{map=null;return mapFailed('This browser can’t draw the map. You can still search for cameras above.')}
+  map.touchZoomRotate.disableRotation();map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+  let styled=false;setTimeout(()=>{if(!styled)mapFailed('The map background is slow to load. You can still search for cameras above.')},12000);
+  map.on('load',()=>{
+    styled=true;$('#mapMsg').hidden=true;
+    for(const l of map.getStyle().layers){try{ // lift the roads so cameras can be placed by eye
+      if(l.type==='background')map.setPaintProperty(l.id,'background-color','#1d2327');
+      else if(l.type==='fill'&&/water/.test(l.id))map.setPaintProperty(l.id,'fill-color','#10161b');
+      else if(l.type==='line'&&/motorway|major|trunk|primary/.test(l.id))map.setPaintProperty(l.id,'line-color',/casing/.test(l.id)?'#161b1f':/motorway/.test(l.id)?'#73848f':'#46545d');
+      else if(l.type==='line'&&/highway|road|minor/.test(l.id))map.setPaintProperty(l.id,'line-color','#37434b');
+      else if(l.type==='symbol')map.setPaintProperty(l.id,'text-color','#b4bfc6');
+    }catch{}}
+    const font=['Noto Sans Regular'],E=fc([]);
+    map.addSource('sites',{type:'geojson',data:E,cluster:true,clusterRadius:36,clusterMaxZoom:10,clusterProperties:{sum:['+',['get','n']]}});
+    map.addSource('placed',{type:'geojson',data:E});map.addSource('sel',{type:'geojson',data:E});
+    map.addLayer({id:'cl',type:'circle',source:'sites',filter:['has','point_count'],paint:{'circle-color':'#2f3b43','circle-stroke-color':'#8fa0ab','circle-stroke-width':1.5,'circle-radius':['step',['get','sum'],13,20,16,100,21,400,27]}});
+    map.addLayer({id:'clt',type:'symbol',source:'sites',filter:['has','point_count'],layout:{'text-field':['to-string',['get','sum']],'text-font':font,'text-size':12.5,'text-allow-overlap':true},paint:{'text-color':'#fff'}});
+    map.addLayer({id:'sel',type:'circle',source:'sel',paint:{'circle-radius':15,'circle-color':'rgba(255,255,255,.14)','circle-stroke-color':'#fff','circle-stroke-width':2}});
+    map.addLayer({id:'site',type:'circle',source:'sites',filter:['!',['has','point_count']],paint:{
+      'circle-color':['case',['==',['get','off'],1],'#1d2327',['==',['get','live'],1],'#ffb42e','#86b4d6'],
+      'circle-stroke-color':['case',['==',['get','off'],1],'#a3aeb5','#14181b'],'circle-stroke-width':['case',['==',['get','off'],1],2,1.5],
+      'circle-radius':['interpolate',['linear'],['zoom'],5,['case',['>',['get','n'],1],7,5],12,['case',['>',['get','n'],1],10,8]]}});
+    map.addLayer({id:'sitet',type:'symbol',source:'sites',filter:['all',['!',['has','point_count']],['>',['get','n'],1]],layout:{'text-field':['to-string',['get','n']],'text-font':font,'text-size':11,'text-allow-overlap':true},paint:{'text-color':['case',['==',['get','off'],1],'#fff','#14181b']}});
+    map.addLayer({id:'placed',type:'circle',source:'placed',paint:{'circle-radius':11,'circle-color':'#0b6b4b','circle-stroke-color':'#fff','circle-stroke-width':2}});
+    map.addLayer({id:'placedt',type:'symbol',source:'placed',layout:{'text-field':['get','t'],'text-font':font,'text-size':12,'text-allow-overlap':true},paint:{'text-color':'#fff'}});
+    mapOK=true;drawSites();drawPlaced();drawSelected();
+  });
+  const hit=p=>mapOK&&map.queryRenderedFeatures([[p.x-5,p.y-5],[p.x+5,p.y+5]],{layers:['site']})[0];
+  const canvas=map.getCanvasContainer(),at=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'&&phone.matches)return;
+    const f=hit(at(e));if(!f)return;const ids=siteIds(f);if(ids.length===1)armDrag(ids[0],e);
+  },true);
+  const hold=e=>{if(!(e.type==='touchstart'&&(phone.matches||e.points.length>1))&&hit(e.point))e.preventDefault()};
+  map.on('mousedown',hold);map.on('touchstart',hold);
+  map.on('click',async e=>{
+    const f=hit(e.point);if(f)return select(siteIds(f));
+    const c=mapOK&&map.queryRenderedFeatures(e.point,{layers:['cl']})[0];
+    if(c){const z=await map.getSource('sites').getClusterExpansionZoom(c.properties.cluster_id);map.easeTo({center:c.geometry.coordinates,zoom:z+.4,duration:450})}
+    else if(selected)select(null);
+  });
+  popup=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:14,maxWidth:'220px'});let popFor=null;
+  map.on('mousemove',e=>{
+    if(drag?.g||touchOnly.matches)return;const f=hit(e.point),over=f||(mapOK&&map.queryRenderedFeatures(e.point,{layers:['cl']})[0]);
+    map.getCanvas().style.cursor=f?'grab':over?'pointer':'';
+    if(!f){popFor=null;popup.remove();return}
+    if(popFor===f.properties.i)return;popFor=f.properties.i;
+    const ids=siteIds(f),c=getCam(ids[0]),b=el('div','pp'),d=el('div');
+    if(ids.length>1)d.append(el('b','',`${ids.length} cameras here`),el('small','','Click to choose one'));
+    else{const im=el('img');im.alt='';im.src=imgURL(c.id);im.onerror=()=>im.remove();b.append(im);d.append(el('b','',(c.r?c.r+' · ':'')+c.n),el('small','',`${kind(c)}. Drag to a slot.`))}
+    b.append(d);popup.setLngLat(f.geometry.coordinates).setDOMContent(b).addTo(map);
+  });
+  map.on('mouseout',()=>{popFor=null;popup.remove()});
+  map.on('moveend',()=>store.set('view',{c:map.getCenter().toArray(),z:map.getZoom()}));
+}
+function openDrawer(on){
+  document.body.classList.toggle('open',on);const b=$('#mapBtn');b.setAttribute('aria-expanded',on);b.lastElementChild.textContent=on?'Close':'Map';
+  $('#drawer').inert=!on;if(on){$('#drawer').classList.add('ready');initMap()}else{popup?.remove();target=null;cells.forEach(c=>c.classList.remove('target'));refreshAddLabels()}
+  store.set('open',on);
+}
+$('#mapBtn').onclick=()=>openDrawer(!document.body.classList.contains('open'));
+/* resize the drawer */
+const setW=w=>{w=Math.round(clamp(w,300,innerWidth-480));document.documentElement.style.setProperty('--dw',w+'px');return w};
+const wideOnly=()=>{const w=store.get('w');if(phone.matches||!w)document.documentElement.style.removeProperty('--dw');else setW(w)};
+$('#grip').addEventListener('pointerdown',e=>{const g=e.currentTarget;g.setPointerCapture(e.pointerId);const x0=$('#drawer').getBoundingClientRect().left;$('#drawer').style.transition='none';
+  g.onpointermove=ev=>store.set('w',setW(ev.clientX-x0));g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null;$('#drawer').style.transition=''}});
+$('#grip').addEventListener('keydown',e=>{const d={ArrowLeft:-30,ArrowRight:30}[e.key];if(d)store.set('w',setW($('#drawer').offsetWidth+d))});
+addEventListener('resize',wideOnly);
+
+/* ---------- link + full screen ---------- */
+$('#linkBtn').onclick=async()=>{
+  if(!slots.some(Boolean))return say('Add a camera first, then copy the link.');
+  const url=location.href.split('#')[0]+'#cams='+slots.map(s=>s?encodeURIComponent(s):'').join(',');
+  try{await navigator.clipboard.writeText(url)}catch{return void prompt('Copy this link:',url)}
+  say(location.protocol==='file:'?'Link copied. It only opens on this computer until the page is hosted.':'Link copied. Open it on another device to get this layout.');
+};
+function readLink(){
+  const m=/^#cams=(.+)$/.exec(location.hash);if(!m)return null;
+  history.replaceState(null,'',location.href.split('#')[0]);const seen=new Set();
+  const a=m[1].split(',').slice(0,N).map(s=>{try{s=decodeURIComponent(s)}catch{return null}return validId(s)&&!seen.has(s)&&seen.add(s)?s:null});
+  while(a.length<N)a.push(null);return a.some(Boolean)?a:null;
+}
+addEventListener('hashchange',()=>{const a=readLink();if(a)change(a,'Loaded the layout from the link.')});
+if(!document.documentElement.requestFullscreen)$('#fullBtn').hidden=true;
+$('#fullBtn').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>say('This browser blocked full screen.'));
+
+/* ---------- start ---------- */
+wideOnly();
+{const s=store.get('layout'),seen=new Set();if(Array.isArray(s?.s))slots=Array.from({length:N},(_,i)=>{const x=s.s[i];return validId(x)&&!seen.has(x)&&seen.add(x)?x:null});
+ renderWall();(s?.x||[]).forEach(p=>{const t=tiles.get(p);if(t)t.paused=true});
+ const linked=readLink();if(linked)change(linked,s?.s?.some(Boolean)?'Loaded the layout from the link.':null);
+ const open=store.get('open');openDrawer(phone.matches?false:open??true)}
+loadCameras();
+</script>
+</body>
+</html>
