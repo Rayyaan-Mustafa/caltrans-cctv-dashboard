@@ -25,11 +25,65 @@ button{cursor:pointer;background:none;border:0;padding:0}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
+/* saved layouts */
+#lays{position:fixed;z-index:30;left:calc(var(--rail) + 6px);top:76px;width:330px;max-height:calc(100dvh - 96px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--muted);border-radius:8px;box-shadow:0 12px 34px rgba(0,0,0,.55);overflow:hidden}
+#laySave{padding:12px 12px 13px;display:grid;gap:7px;border-bottom:1px solid var(--line);flex:none}
+#laySave label{font-weight:600}
+#laySave div{display:flex;gap:8px}
+#lays input{flex:1;min-width:0;height:34px;padding:2px 10px 0;border-radius:6px;border:1px solid var(--line);background:var(--cell)}
+#layNone{margin:0}
+#layList{overflow:auto}
+.lay{display:flex;align-items:center;gap:2px;padding-right:6px;border-top:1px solid #2a3338}
+.lay:first-child{border-top:0}
+.lay:hover{background:var(--raised)}
+.lay .go1{flex:1;min-width:0;text-align:left;padding:9px 6px 7px 12px}
+.lay b,.lay small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay b{font-weight:600}.lay small{color:var(--muted);font-size:12px}
+.lay.on{box-shadow:inset 3px 0 0 var(--sign-hi)}
+.lay .ib{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:6px;color:var(--muted)}
+.lay .ib:hover{background:var(--line);color:var(--text)}
+.lay .ib svg{width:17px;height:17px}
+.lay .up{height:30px;padding:2px 10px 0;border-radius:6px;border:1px solid var(--sign-hi);flex:none}
+.lay .up:hover{background:var(--sign)}
+.lay form{flex:1;display:flex;gap:8px;padding:8px 6px 8px 12px}
+
+/* find: search or route */
+.find{position:relative;z-index:3}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:-4px 0 2px}
+.tabs button{height:36px;padding-top:2px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--sign-hi)}
+.dwin:not(.trip) #trip,.dwin.trip #q,.dwin.trip .seg.pick,.dwin.trip #results{display:none}
+#trip{display:grid;gap:10px;margin:0}
+.ends{display:grid;grid-template-columns:auto 1fr 38px;gap:6px 10px;align-items:center;position:relative}
+.ends label{color:var(--muted)}
+.ends input{grid-column:2;min-width:0}
+#tripSwap{grid-column:3;grid-row:1/3;height:44px;display:grid;place-items:center;border-radius:6px;color:var(--muted)}
+#tripSwap:hover{background:var(--raised);color:var(--text)}
+#trip .acts{display:flex;gap:8px;flex-wrap:wrap}
+#pad{position:absolute;inset:0;z-index:1;cursor:crosshair;touch-action:none}
+#padHint{display:none;position:absolute;z-index:3;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 90px);align-items:center;gap:10px;background:var(--raised);border:1px solid var(--amber);border-radius:8px;padding:7px 8px 6px 14px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#padHint button{color:var(--amber);font-weight:700;padding:5px 7px 3px}
+body.drawing #padHint{display:flex}
+body.drawing #tl,body.drawing #card{display:none}
+#trip .btn:disabled{opacity:.7;cursor:default}
+#tripMsg{margin:0;font-size:13px;color:var(--muted);min-height:18px}
+#tripMsg.bad{color:var(--bad)}
+#sug{position:absolute;z-index:6;background:var(--raised);border:1px solid var(--muted);border-radius:6px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.opt{padding:8px 12px 6px;cursor:pointer}
+.opt+.opt{border-top:1px solid var(--line)}
+.opt:hover,.opt[aria-selected=true]{background:var(--sign)}
+.opt b,.opt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt b{font-weight:600}.opt small{font-size:12px;color:var(--muted)}
+.opt:hover small,.opt[aria-selected=true] small{color:var(--text)}
+
 /* rail */
 #rail{flex:none;width:var(--rail);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;z-index:5}
 #rail button{width:44px;height:44px;border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:11px;line-height:1}
 #rail button:hover{background:var(--raised);color:var(--text)}
-#rail #mapBtn{height:64px;gap:4px;align-content:center;color:#fff;background:var(--sign);font-weight:600;margin-bottom:auto}
+#rail #mapBtn{height:64px;gap:4px;align-content:center;color:#fff;background:var(--sign);font-weight:600}
+#rail #laysBtn{height:56px;gap:4px;align-content:center;margin-bottom:auto}
+#rail #laysBtn[aria-expanded=true]{background:var(--raised);color:var(--text)}
 #rail #mapBtn:hover{background:var(--sign-hi)}
 
 /* drawer */
@@ -49,7 +103,28 @@ body.open #drawer{width:var(--dw)}
 #mapWrap{flex:1;min-height:0;position:relative;background:#171c20}
 #map{position:absolute;inset:0;font-family:inherit}
 #mapMsg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
-#prog{position:absolute;left:10px;top:10px;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px 4px}
+#tl{position:absolute;left:10px;top:10px;z-index:2;display:grid;gap:8px;justify-items:start;pointer-events:none}
+#tl>*{pointer-events:auto}
+#rain{background:var(--panel);border:1px solid var(--line);border-radius:6px;max-width:min(266px,calc(100vw - 80px))}
+#rainBtn{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 11px 0 9px;border-radius:5px;font-weight:600}
+#rainBtn:hover{background:var(--raised)}
+#rainBtn .sw{margin-left:auto;width:30px;height:17px;border-radius:9px;background:var(--line);position:relative;transition:background .15s}
+#rainBtn .sw::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:var(--muted);transition:transform .15s}
+#rainBtn[aria-pressed=true] .sw{background:var(--sign-hi)}
+#rainBtn[aria-pressed=true] .sw::after{transform:translateX(13px);background:#fff}
+#rainBtn svg{color:var(--muted)}
+#rainBtn[aria-pressed=true] svg{color:var(--still)}
+#rainBox{width:264px;max-width:100%;padding:2px 10px 9px;display:grid;gap:8px}
+#rainBox .seg button{flex:1;justify-content:center;white-space:nowrap}
+#keyI i{display:block;height:9px;border-radius:2px;background:linear-gradient(90deg,#536aa3,#435fa0,#5085b7,#5dadce,#58c1b8,#50d69f,#30d65b,#0ed414,#0caf11,#0b870f,#0a730c,#0d6008,#84a004,#fee101,#f4ca17,#eab32d,#f4b217,#fd0000,#d00808,#a20f10,#a90808,#fefcff,#f1b9fd,#e374fc,#f174fd)}
+#keyI div{display:grid;grid-template-columns:42% 25% 33%;font-size:11.5px;color:var(--muted);padding-top:4px}
+#keyI span:nth-child(3){padding-left:6px}
+#keyT{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:4px 8px;font-size:12px;white-space:nowrap}
+#keyT span{display:flex;align-items:center;gap:6px}
+#keyT i{width:11px;height:11px;border-radius:2px;flex:none}
+#rainMsg{margin:0;font-size:12px;color:var(--muted)}
+#rainMsg.bad{color:var(--bad)}
+#prog{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px 4px}
 #results{max-height:42%;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
 .note{padding:10px 12px;color:var(--muted)}
 .row{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #2a3338;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -142,6 +217,7 @@ body.placing .ctl{display:none}
 .maplibregl-ctrl-group button+button{border-top-color:var(--line)!important}
 .maplibregl-ctrl-icon{filter:invert(.9)}
 .maplibregl-ctrl-attrib{background:rgba(28,34,38,.85)!important;color:var(--muted)}
+.maplibregl-ctrl-attrib-inner{color:var(--muted)!important}
 .maplibregl-ctrl-attrib a{color:var(--muted)!important}
 .maplibregl-ctrl-attrib-button{filter:invert(.8)}
 
@@ -154,14 +230,17 @@ body.placing .ctl{display:none}
 @media (max-width:760px){
   body{flex-direction:column-reverse}
   #rail{width:100%;height:calc(56px + env(safe-area-inset-bottom));padding:6px 10px env(safe-area-inset-bottom);flex-direction:row;border-right:0;border-top:1px solid var(--line);z-index:20}
-  #rail #mapBtn{width:auto;height:44px;padding:0 18px;grid-auto-flow:column;gap:8px;font-size:14px;margin:0 auto 0 0}
+  #rail #mapBtn{width:auto;height:44px;padding:0 18px;grid-auto-flow:column;gap:8px;font-size:14px;margin:0}
+  #rail #laysBtn{width:56px;height:44px;gap:3px;margin:0 auto 0 4px}
+  #lays{left:8px;right:8px;width:auto;top:auto;bottom:calc(64px + env(safe-area-inset-bottom));max-height:70dvh}
+  #lays input{font-size:16px;height:42px}#lays .btn{height:42px}.lay .ib{width:42px;height:42px}.lay .up{height:38px}
   #wall{width:100%}
   :root{--dw:100vw}
   #drawer,body.open #drawer{position:fixed;left:0;right:0;width:100%;bottom:calc(56px + env(safe-area-inset-bottom));height:78dvh;z-index:15;transition:transform .25s ease,visibility 0s;transform:translateY(0);border-top:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
   body:not(.open) #drawer{transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
   .dwin{border-right:0;width:100%}
   #grip{display:none}
-  .find input{font-size:16px;height:42px}
+  .find input{font-size:16px;height:42px}.ends{grid-template-columns:auto 1fr 40px}#trip .btn{height:42px}body.drawing .find{display:none}
   .row{cursor:default}.row .add{height:40px}.seg button{height:36px}.btn{height:40px}
   #card .top img{width:120px}
   #bar{bottom:calc(68px + env(safe-area-inset-bottom));width:max-content}
@@ -172,22 +251,50 @@ body.placing .ctl{display:none}
 <body>
 <nav id="rail" aria-label="Dashboard controls">
   <button id="mapBtn" aria-expanded="false" aria-controls="drawer"><svg class="i" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4zM9 4v13M15 7v13"/></svg><span>Map</span></button>
+  <button id="laysBtn" aria-expanded="false" aria-controls="lays"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg><span>Layouts</span></button>
   <button id="linkBtn" title="Copy layout link" aria-label="Copy layout link"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg></button>
   <button id="fullBtn" title="Full screen" aria-label="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button id="clearBtn" title="Clear all slots" aria-label="Clear all slots"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
 </nav>
+<section id="lays" role="dialog" aria-label="Saved layouts" hidden>
+  <form id="laySave" autocomplete="off"><label for="layName">Save the cameras you have now</label><div><input id="layName" maxlength="60" placeholder="Layout name" spellcheck="false" enterkeyhint="done"><button class="btn go">Save</button></div></form>
+  <p id="layNone" class="note"></p>
+  <div id="layList"></div>
+</section>
 <aside id="drawer" aria-label="Camera map">
   <div class="dwin">
     <div class="find">
+      <div class="tabs" role="group" aria-label="How to find cameras"><button data-tab="browse" aria-pressed="true">Search</button><button data-tab="trip" aria-pressed="false">Along a route</button></div>
+      <form id="trip" autocomplete="off">
+        <div class="ends">
+          <label for="tripA">Start</label><input id="tripA" placeholder="Address, city or place" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" spellcheck="false" enterkeyhint="next">
+          <label for="tripB">End</label><input id="tripB" placeholder="Address, city or place" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug" spellcheck="false" enterkeyhint="search">
+          <button type="button" id="tripSwap" title="Swap start and end" aria-label="Swap start and end"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4.500 7.500 8 4l3.500 3.500M16 20V4M12.500 16.500 16 20l3.500-3.500"/></svg></button>
+          <div id="sug" role="listbox" aria-label="Matching places" hidden></div>
+        </div>
+        <div class="acts"><button class="btn go" id="tripGo">Find cameras</button><button type="button" class="btn" id="areaBtn" hidden>Draw an area</button><button type="button" class="btn" id="areaOff" hidden>Remove area</button><button type="button" class="btn" id="tripClear" hidden>Clear route</button></div>
+        <p id="tripMsg" role="status"></p>
+      </form>
       <input id="q" type="search" placeholder="Search by route, city or street" aria-label="Search cameras" autocomplete="off" spellcheck="false">
-      <div class="seg" role="group" aria-label="Which cameras to show">
+      <div class="seg pick" role="group" aria-label="Which cameras to show">
         <button data-f="all" aria-pressed="true">All <span id="cAll"></span></button>
         <button data-f="live" aria-pressed="false"><i class="dot v"></i>Live video <span id="cLive"></span></button>
         <button data-f="still" aria-pressed="false"><i class="dot"></i>Stills only <span id="cStill"></span></button>
       </div>
     </div>
     <div id="results" hidden></div>
-    <div id="mapWrap"><div id="map"></div><div id="mapMsg" hidden></div><div id="prog" role="status" hidden></div></div>
+    <div id="mapWrap"><div id="map"></div><div id="mapMsg" hidden></div><div id="pad" hidden></div><div id="padHint"><span></span><button type="button">Cancel</button></div><div id="tl">
+      <div id="prog" role="status" hidden></div>
+      <div id="rain" hidden>
+        <button id="rainBtn" aria-pressed="false" aria-controls="rainBox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.500-7.970A5.500 5.500 0 0 1 17 8.500 3.300 3.300 0 0 1 17.500 15M8.500 18l-1 2.500M12.500 16l-1.800 4.500M16.500 18l-1 2.500"/></svg>Rain and snow<i class="sw"></i></button>
+        <div id="rainBox" hidden>
+          <div class="seg" role="group" aria-label="What the radar shows"><button data-m="i">How heavy</button><button data-m="t">What kind</button></div>
+          <div id="keyI"><i></i><div><span>Light</span><span>Moderate</span><span>Heavy</span></div></div>
+          <div id="keyT" hidden></div>
+          <p id="rainMsg"></p>
+        </div>
+      </div>
+    </div></div>
     <div id="card" hidden></div>
   </div>
   <div id="grip" role="separator" aria-orientation="vertical" aria-label="Resize map" tabindex="0"></div>
@@ -206,6 +313,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('cctv.'+k))}catch
 const phone=matchMedia('(max-width:760px)'), touchOnly=matchMedia('(hover:none)');
 const ICON={
   pin:'<path d="M7 5v14l12-7z"/>', stop:'<path d="M7 7h10v10H7z"/>',
+  pen:'<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500 17.500 10"/>', bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -280,7 +388,7 @@ function hush(){clearTimeout(barT);$('#bar').hidden=true;barFn=null}
 $('#bar button').onclick=()=>{const f=barFn;hush();f&&f()};
 
 /* ---------- a camera in a slot ---------- */
-const tiles=new Map();
+const tiles=new Map();let probing=false; // true while a route search is testing cameras
 const io=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target._t;if(t){t.visible=e.isIntersecting;t.wake()}}),{root:$('#wall'),rootMargin:'80px'});
 class Tile{
   constructor(id){
@@ -339,7 +447,7 @@ class Tile{
     if(this.dead)return;const want=this.cam.v&&this.awake&&!this.paused&&!this.failed;
     if(!want){if(this.video)this.stop();else if(!this.failed&&this.state!=='idle')this.set('idle');return}
     if(this.video)return;
-    if([...tiles.values()].filter(t=>t.video&&t.state==='starting').length<4)this.start();else if(this.state!=='starting')this.set('starting');
+    if([...tiles.values()].filter(t=>t.video&&t.state==='starting').length<(probing?0:4))this.start();else if(this.state!=='starting')this.set('starting');
   }
   set(s){const was=this.state;this.state=s;this.paint();if(was==='starting'&&s!=='starting')pump()}
   start(){
@@ -396,11 +504,12 @@ function renderWall(){
   });
   if(target!=null&&slots[target])target=null;
   cells.forEach((c,i)=>c.classList.toggle('target',i===target));
-  drawPlaced();refreshAddLabels();
+  drawPlaced();refreshAddLabels();if(!$('#lays').hidden)paintLays();
 }
 const pausedIds=()=>[...tiles.values()].filter(t=>t.paused).map(t=>t.id);
 function save(){store.set('layout',{s:slots,x:pausedIds()})}
-function change(next,msg){const old=slots,still=pausedIds();slots=next;renderWall();save();if(msg)say(msg,'Undo',()=>{slots=old;renderWall();still.forEach(p=>{const t=tiles.get(p);if(t&&!t.paused)t.setPaused(true)});save()})}
+function setStills(ids){for(const t of tiles.values()){const p=ids.includes(t.id);if(!!t.paused!==p)t.setPaused(p)}}
+function change(next,msg){const old=slots,still=pausedIds();slots=next;renderWall();save();if(msg)say(msg,'Undo',()=>{slots=old;renderWall();setStills(still);save()})}
 function put(id,i){
   const from=slots.indexOf(id);if(from===i)return;
   const next=slots.slice(),had=next[i];next[i]=id;if(from>=0)next[from]=had;
@@ -416,7 +525,7 @@ function removeCam(id){const i=slots.indexOf(id),next=slots.slice();next[i]=null
 function startPlacing(id,moving){placing={id};document.body.classList.add('placing');if(phone.matches)openDrawer(false);say(`${moving?'Moving':'Placing'} ${getCam(id).n}. Choose a slot.`,'Cancel',stopPlacing,0)}
 function stopPlacing(){placing=null;document.body.classList.remove('placing');hush()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&placing)stopPlacing()});
-$('#clearBtn').onclick=()=>{if(slots.some(Boolean))change(Array(N).fill(null),'Cleared all slots.')};
+$('#clearBtn').onclick=()=>{if(slots.some(Boolean)){change(Array(N).fill(null),'Cleared all slots.');setLayOn(null)}};
 
 /* ---------- dragging (pointer events, because map dots live on a canvas) ---------- */
 let drag=null;
@@ -470,7 +579,7 @@ function applyFilter(fit){
   if(fit&&q&&shown.length&&map)fitT=setTimeout(()=>{const b=new maplibregl.LngLatBounds();shown.forEach(c=>b.extend([c.lo,c.la]));map.fitBounds(b,{padding:50,maxZoom:13,duration:500})},350);
 }
 let qT;$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>applyFilter(true),130)});
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));applyFilter()});
+document.querySelectorAll('.seg.pick button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('.seg.pick button').forEach(x=>x.setAttribute('aria-pressed',x===b));applyFilter()});
 function select(ids,fly){
   selected=ids;const k=$('#card');k.textContent='';k.hidden=!ids;popup?.remove();drawSelected();if(!ids)return;
   const x=el('button','close');x.innerHTML=icon('x');x.setAttribute('aria-label','Close');x.onclick=()=>select(null);k.append(x);
@@ -519,6 +628,13 @@ function initMap(){
     }catch{}}
     const font=['Noto Sans Regular'],E=fc([]);
     map.addSource('sites',{type:'geojson',data:E,cluster:true,clusterRadius:36,clusterMaxZoom:10,clusterProperties:{sum:['+',['get','n']]}});
+    map.addSource('trip',{type:'geojson',data:E,attribution:'Route: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS</a>, places: <a href="https://photon.komoot.io">Photon</a>'});map.addSource('ends',{type:'geojson',data:E});
+    const round={'line-cap':'round','line-join':'round'};
+    map.addSource('area',{type:'geojson',data:E});
+    map.addLayer({id:'areaf',type:'fill',source:'area',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#ffb42e','fill-opacity':.1}});
+    map.addLayer({id:'areal',type:'line',source:'area',filter:['==',['geometry-type'],'LineString'],layout:round,paint:{'line-color':'#ffb42e','line-width':2.500}});
+    map.addLayer({id:'tripc',type:'line',source:'trip',layout:round,paint:{'line-color':'#14181b','line-width':8}});
+    map.addLayer({id:'trip',type:'line',source:'trip',layout:round,paint:{'line-color':'#eef2f4','line-width':3.5}});
     map.addSource('placed',{type:'geojson',data:E});map.addSource('sel',{type:'geojson',data:E});
     map.addLayer({id:'cl',type:'circle',source:'sites',filter:['has','point_count'],paint:{'circle-color':'#2f3b43','circle-stroke-color':'#8fa0ab','circle-stroke-width':1.5,'circle-radius':['step',['get','sum'],13,20,16,100,21,400,27]}});
     map.addLayer({id:'clt',type:'symbol',source:'sites',filter:['has','point_count'],layout:{'text-field':['to-string',['get','sum']],'text-font':font,'text-size':12.5,'text-allow-overlap':true},paint:{'text-color':'#fff'}});
@@ -530,7 +646,9 @@ function initMap(){
     map.addLayer({id:'sitet',type:'symbol',source:'sites',filter:['all',['!',['has','point_count']],['>',['get','n'],1]],layout:{'text-field':['to-string',['get','n']],'text-font':font,'text-size':11,'text-allow-overlap':true},paint:{'text-color':['case',['==',['get','off'],1],'#fff','#14181b']}});
     map.addLayer({id:'placed',type:'circle',source:'placed',paint:{'circle-radius':11,'circle-color':'#0b6b4b','circle-stroke-color':'#fff','circle-stroke-width':2}});
     map.addLayer({id:'placedt',type:'symbol',source:'placed',layout:{'text-field':['get','t'],'text-font':font,'text-size':12,'text-allow-overlap':true},paint:{'text-color':'#fff'}});
-    mapOK=true;drawSites();drawPlaced();drawSelected();
+    map.addLayer({id:'ends',type:'circle',source:'ends',paint:{'circle-radius':6,'circle-color':'#14181b','circle-stroke-color':'#eef2f4','circle-stroke-width':3.5}});
+    map.addLayer({id:'endst',type:'symbol',source:'ends',layout:{'text-field':['get','t'],'text-font':font,'text-size':14,'text-offset':[0,1],'text-anchor':'top','text-allow-overlap':true},paint:{'text-color':'#fff','text-halo-color':'#14181b','text-halo-width':2.500}});
+    mapOK=true;drawTrip();drawArea();drawSites();drawPlaced();drawSelected();$('#rain').hidden=false;rainKick();
   });
   const hit=p=>mapOK&&map.queryRenderedFeatures([[p.x-5,p.y-5],[p.x+5,p.y+5]],{layers:['site']})[0];
   const canvas=map.getCanvasContainer(),at=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
@@ -558,12 +676,13 @@ function initMap(){
     b.append(d);popup.setLngLat(f.geometry.coordinates).setDOMContent(b).addTo(map);
   });
   map.on('mouseout',()=>{popFor=null;popup.remove()});
-  map.on('moveend',()=>store.set('view',{c:map.getCenter().toArray(),z:map.getZoom()}));
+  map.on('moveend',()=>{store.set('view',{c:map.getCenter().toArray(),z:map.getZoom()});rainLook()});
 }
 function openDrawer(on){
+  if(!on)stopDrawing();
   document.body.classList.toggle('open',on);const b=$('#mapBtn');b.setAttribute('aria-expanded',on);b.lastElementChild.textContent=on?'Close':'Map';
   $('#drawer').inert=!on;if(on){$('#drawer').classList.add('ready');initMap()}else{popup?.remove();target=null;cells.forEach(c=>c.classList.remove('target'));refreshAddLabels()}
-  store.set('open',on);
+  store.set('open',on);rainKick();
 }
 $('#mapBtn').onclick=()=>openDrawer(!document.body.classList.contains('open'));
 /* resize the drawer */
@@ -573,6 +692,363 @@ $('#grip').addEventListener('pointerdown',e=>{const g=e.currentTarget;g.setPoint
   g.onpointermove=ev=>store.set('w',setW(ev.clientX-x0));g.onpointerup=g.onpointercancel=()=>{g.onpointermove=null;$('#drawer').style.transition=''}});
 $('#grip').addEventListener('keydown',e=>{const d={ArrowLeft:-30,ArrowRight:30}[e.key];if(d)store.set('w',setW($('#drawer').offsetWidth+d))});
 addEventListener('resize',wideOnly);
+
+/* ---------- cameras along a route ----------
+   addresses: Photon (OpenStreetMap data); driving route: the FOSSGIS OSRM server. Both free, no key. */
+const PLACES='https://photon.komoot.io/api/', ROUTERS=['https://routing.openstreetmap.de/routed-car/route/v1/driving/','https://router.project-osrm.org/route/v1/driving/'];
+const MILE=1609.344, trip={A:null,B:null,line:null,key:'',area:null,run:0};
+async function findPlaces(q){
+  const r=await fetch(`${PLACES}?limit=8&lang=en&bbox=-125,32.2,-113.5,42.6&lat=37.2&lon=-120.5&zoom=5&q=${encodeURIComponent(q)}`,{signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error('places '+r.status);
+  const seen=new Set(),out=[];
+  for(const {properties:p,geometry:g} of (await r.json()).features||[]){
+    if((p.countrycode&&p.countrycode!=='US')||p.osm_key==='waterway')continue;
+    const street=[p.housenumber,p.street].filter(Boolean).join(' '),name=p.name||street;if(!name)continue;
+    const kind=p.type==='county'?'County':'',sub=[p.name&&street,p.city!==name&&p.city,kind,p.state].filter(Boolean).join(', '),k=name+'|'+sub;
+    if(!seen.has(k)){seen.add(k);out.push({name,sub,label:p.name&&(p.type==='city'||!p.city)?name:[name,p.city].filter(Boolean).join(', '),lo:g.coordinates[0],la:g.coordinates[1]})}
+  }
+  return out.slice(0,5);
+}
+async function findRoute(a,b){
+  let err;
+  for(const base of ROUTERS)try{
+    const r=await fetch(`${base}${a.lo.toFixed(6)},${a.la.toFixed(6)};${b.lo.toFixed(6)},${b.la.toFixed(6)}?overview=false&geometries=geojson&steps=true`,{signal:AbortSignal.timeout(20000)});
+    const j=await r.json().catch(()=>null);if(j?.code==='NoRoute'||j?.code==='NoSegment')return null;
+    if(!r.ok||j?.code!=='Ok')throw Error('route '+r.status);
+    const line=[];for(const leg of j.routes[0].legs)for(const s of leg.steps)for(const c of s.geometry.coordinates){const l=line.at(-1);if(!l||l[0]!==c[0]||l[1]!==c[1])line.push(c)}
+    return line;
+  }catch(e){err=e}
+  throw err;
+}
+/* every working camera beside the route, in driving order. at = metres from the start */
+function alongRoute(line){
+  const M=6371008.8*Math.PI/180,cum=[0],near=[];
+  for(let i=1;i<line.length;i++)cum[i]=cum[i-1]+Math.hypot((line[i][0]-line[i-1][0])*M*Math.cos(line[i][1]*Math.PI/180),(line[i][1]-line[i-1][1])*M);
+  for(const c of cams.values()){
+    if(c.o)continue;const k=M*Math.cos(c.la*Math.PI/180);let off=200,at=-1;
+    for(let i=1;i<line.length;i++){
+      const ay=(line[i-1][1]-c.la)*M,by=(line[i][1]-c.la)*M;if((ay>200&&by>200)||(ay<-200&&by<-200))continue;
+      const ax=(line[i-1][0]-c.lo)*k,dx=(line[i][0]-c.lo)*k-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?clamp(-(ax*dx+ay*dy)/l,0,1):0,d=Math.hypot(ax+t*dx,ay+t*dy);
+      if(d<off){off=d;at=cum[i-1]+t*Math.sqrt(l)}
+    }
+    if(at>=0)near.push({c,at,off});
+  }
+  // a highway counts as driven when its cameras hug the route at two separate places; others only count right at the crossing
+  const span={};for(const x of near)if(x.off<70){const s=span[x.c.r]??=[x.at,x.at];s[0]=Math.min(s[0],x.at);s[1]=Math.max(s[1],x.at)}
+  const driven=r=>span[r]&&span[r][1]-span[r][0]>800;
+  return {len:cum.at(-1)||0,list:near.filter(x=>x.off<60||driven(x.c.r)).sort((a,b)=>a.at-b.at||(a.c.id<b.c.id?-1:1))};
+}
+/* pick k cameras: live ones first, then the most even spacing, leaning away from neighbours in the list */
+function pickSpread(list,len,k){
+  if(list.length<=k)return list.slice();
+  const all=list.map((x,i)=>({x,i,at:x.at})),live=all.filter(p=>p.x.live),fill=live.length<k,p=fill?all:live,n=p.length;
+  const side=(.3*len/(k+1))**2,sq=v=>v*v,must=i=>p[i].x.keep||(fill&&p[i].x.live);
+  const last=[];for(let i=0,m=-1;i<n;i++){last[i]=m;if(must(i))m=i} // last camera before i that can't be skipped: already checked, or live when stills are filling in
+  let f=p.map((q,i)=>last[i]<0?sq(q.at):Infinity);const from=[];
+  for(let j=1;j<k;j++){
+    const g=Array(n).fill(Infinity),b=from[j]=Array(n).fill(-1);
+    for(let i=j;i<n;i++)for(let h=Math.max(j-1,last[i]);h<i;h++){const v=f[h]+sq(p[i].at-p[h].at)+(p[i].i-p[h].i===1?side:0);if(v<g[i]){g[i]=v;b[i]=h}}
+    f=g;
+  }
+  let end=-1,best=Infinity;for(let i=n-1;i>=0;i--){const v=f[i]+sq(len-p[i].at);if(v<best){best=v;end=i}if(must(i))break}
+  const out=[];for(let j=k-1,i=end;j>=0;i=from[j]?.[i],j--)out.unshift(p[i].x);
+  return out;
+}
+/* Caltrans lists many cameras that are down. Check the picks, and pick again around the ones that fail. */
+const each=(a,n,fn)=>{const q=a.slice();return Promise.all(Array.from({length:Math.min(n,q.length)},async()=>{while(q.length)await fn(q.shift())}))};
+const checked=new Map();
+async function recall(kind,c,fn){const k=kind+c.id,h=checked.get(k);if(h&&Date.now()-h.t<180000)return h.ok;const ok=await fn(c);checked.set(k,{ok,t:Date.now()});return ok}
+async function stillWorks(c){
+  try{
+    const r=await fetch(imgURL(c.id),{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(!r.ok)return false;
+    const lm=Date.parse(r.headers.get('last-modified'));if(lm&&Date.now()-lm>864e5)return false;
+    const bm=await createImageBitmap(await r.blob()),v=el('canvas');v.width=80;v.height=65;const g=v.getContext('2d');g.drawImage(bm,0,0,80,65);
+    const d=g.getImageData(0,0,80,65).data;let white=0,navy=0; // the "Temporarily Unavailable" card is navy text on plain white
+    for(let i=0;i<d.length;i+=4){if(d[i]>240&&d[i+1]>240&&d[i+2]>240)white++;else if(d[i]<60&&d[i+1]<60&&d[i+2]>85&&d[i+2]-d[i]>45)navy++}
+    return !(white>2860&&navy>78);
+  }catch{return false}
+}
+async function streamWorks(c){
+  try{const r=await fetch(MEDIA+c.v,{signal:AbortSignal.timeout(5000)});return r.ok&&(await r.text()).includes('#EXT-X')}catch{return false}
+}
+async function pickWorking(list,len,run){
+  const t0=Date.now(),late=()=>Date.now()-t0>25000||run!==trip.run;let pick;
+  for(const x of list){x.live=!!x.c.v;x.keep=x.out=x.img=x.vid=false}
+  for(;;){
+    pick=pickSpread(list.filter(x=>!x.out),len,N);if(late())return pick;
+    const im=pick.filter(x=>!x.img);
+    if(im.length){await each(im,6,async x=>{if(await recall('i',x.c,stillWorks))x.img=true;else x.out=true});for(const x of pick)if(x.img&&!x.live)x.keep=true;if(im.some(x=>x.out))continue}
+    const vi=pick.filter(x=>x.live&&!x.vid);if(!vi.length)break;
+    await each(vi,5,async x=>{if(await recall('v',x.c,streamWorks))x.vid=x.keep=true;else x.live=false});
+    if(vi.every(x=>x.vid))break;
+  }
+  if(pick.length<N){ // room left: a few streams work even when the still is down
+    const more=list.filter(x=>x.out&&x.c.v).slice(0,24);await each(more,5,async x=>{if(!late()&&await recall('v',x.c,streamWorks)){x.out=false;x.keep=x.vid=true}});
+    pick=pickSpread(list.filter(x=>!x.out),len,N);
+  }
+  return pick;
+}
+function tripSay(msg,bad){const m=$('#tripMsg');m.textContent=msg;m.classList.toggle('bad',!!bad)}
+async function resolvePlace(k){
+  if(trip[k])return trip[k];const box=$('#trip'+k),q=box.value.trim(),hit=(await findPlaces(q))[0];
+  if(!hit){box.focus();throw {say:`Couldn’t find “${q}”. Try adding a city, or a full address.`}}
+  if(box.value.trim()===q){trip[k]=hit;box.value=hit.label}return hit;
+}
+/* finds the route for the two places, or reuses the one already on the map */
+async function loadTrip(run){
+  const a=await resolvePlace('A'),b=await resolvePlace('B');
+  if(Math.hypot(a.lo-b.lo,a.la-b.la)<.0005)throw {say:'Start and end are the same place.'};
+  const id=x=>x.lo.toFixed(5)+','+x.la.toFixed(5),key=id(a)+'>'+id(b);if(trip.line&&trip.key===key)return true;
+  const line=await findRoute(a,b);if(run!==trip.run)return false;
+  if(!line||line.length<2)throw {say:'There’s no driving route between those two places.'};
+  if(trip.key!==id(b)+'>'+id(a))trip.area=null; // a drawn area belongs to its route, in either direction
+  trip.line=line;trip.key=key;drawTrip(true);drawArea();tripButtons();return true;
+}
+const plural=(n,w)=>`${n.toLocaleString()} ${w}${n===1?'':'s'}`;
+function tripReady(){
+  for(const k of ['A','B'])if(!$('#trip'+k).value.trim()){$('#trip'+k).focus();tripSay(`Enter ${k==='A'?'a start':'an end'} first.`,true);return false}
+  if(!listReady){tripSay('The camera list is still loading. Try again in a moment.',true);return false}
+  return true;
+}
+function tripBusy(label){const g=$('#tripGo');g.disabled=!!label;g.textContent=label||'Find cameras';$('#areaBtn').disabled=!!label}
+function tripStop(){trip.run++;tripBusy();if(probing){probing=false;pump()}}
+const tripErr=e=>tripSay(e?.say||(navigator.onLine===false?'You’re offline.':'The route service isn’t responding. Try again in a minute.'),true);
+async function tripFind(){
+  closeSug();if(!tripReady())return;const run=++trip.run;tripBusy('Finding cameras…');tripSay('');
+  try{
+    if(!await loadTrip(run))return;
+    const {len:all,list:every}=alongRoute(trip.line),mi=all/MILE;let list=every,from=0,len=all;
+    let head=`${mi<10?mi.toFixed(1):Math.round(mi)} miles, ${every.length?plural(every.length,'camera'):'no cameras'} on the way`;
+    if(trip.area&&every.length){
+      list=every.filter(x=>inArea(x.c.lo,x.c.la,trip.area));head+=`, ${list.length||'none'} in your area`;
+      if(list.length){from=list[0].at;len=list.at(-1).at-from;for(const x of list)x.at-=from} // spread them over the drawn stretch only
+    }
+    head+='. ';
+    if(!list.length)return tripSay(head+(every.length?'Your slots are unchanged. Try drawing a bigger area over the route.':'Your slots are unchanged.'),!!every.length);
+    tripSay(head+'Checking which ones are working…');probing=true;
+    const pick=await pickWorking(list,len,run);if(run!==trip.run)return;
+    if(!pick.length)return tripSay(head+'None are sending pictures right now, so your slots are unchanged.',true);
+    const nv=pick.filter(x=>x.live).length,ns=pick.length-nv,down=list.filter(x=>x.out||(x.c.v&&!x.live&&!pick.includes(x))).length;
+    // say so when live cameras run out for a long stretch
+    let gap='';if(nv===N){const e=[0,...pick.map(x=>x.at),len];let g=1;for(let i=2;i<e.length;i++)if(e[i]-e[i-1]>e[g]-e[g-1])g=i;
+      const within=list.filter(x=>!x.out&&x.at>e[g-1]&&x.at<e[g]);if(e[g]-e[g-1]>Math.max(20*MILE,len/4)&&within.length&&!within.some(x=>x.live))gap=` Miles ${Math.round((from+e[g-1])/MILE)} to ${Math.round((from+e[g])/MILE)} only have stills.`}
+    tripSay(head+`Your slots show ${[nv&&nv+' live',ns&&plural(ns,'still')].filter(Boolean).join(' and ')}, in driving order.`+gap+(down?` Skipped ${down} that ${down===1?'isn’t':'aren’t'} working right now.`:''));
+    target=null;const next=pick.map(x=>x.c.id);while(next.length<N)next.push(null);
+    if(phone.matches)openDrawer(false);$('#wall').scrollTop=0;
+    change(next,`${plural(pick.length,'camera')} placed along your route${trip.area?', inside your area':''}.`);setLayOn(null);
+  }catch(e){if(run===trip.run)tripErr(e)}
+  finally{if(run===trip.run)tripStop()}
+}
+function drawTrip(fit){
+  if(!mapOK)return;const l=trip.line;
+  map.getSource('trip').setData(fc(l?[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:l}}]:[]));
+  map.getSource('ends').setData(fc(l?[pt(l[0][0],l[0][1],{t:'Start'}),pt(l.at(-1)[0],l.at(-1)[1],{t:'End'})]:[]));
+  if(fit&&l){const b=new maplibregl.LngLatBounds();l.forEach(c=>b.extend(c));map.fitBounds(b,{padding:46,maxZoom:14,duration:600})}
+}
+/* draw an area: hold and drag a loop on the map, then only cameras inside it are used */
+let pen=null;
+function inArea(x,y,ring){ // nonzero winding, so a loop that overlaps itself still counts as inside
+  let w=0;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [ax,ay]=ring[j],[bx,by]=ring[i],side=(bx-ax)*(y-ay)-(x-ax)*(by-ay);if(ay<=y){if(by>y&&side>0)w++}else if(by<=y&&side<0)w--}
+  return w!==0;
+}
+function drawArea(ring=trip.area,open){
+  if(!mapOK)return;const f=[];
+  if(ring?.length>1){if(!open)f.push({type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[...ring,ring[0]]]}});f.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:open?ring:[...ring,ring[0]]}})}
+  map.getSource('area').setData(fc(f));
+}
+function tripButtons(){
+  const both=!!($('#tripA').value.trim()&&$('#tripB').value.trim()),b=$('#areaBtn');
+  b.hidden=!both;b.textContent=trip.area?'Redraw area':'Draw an area';$('#areaOff').hidden=!trip.area;$('#tripClear').hidden=!trip.line;
+}
+async function startDrawing(){
+  closeSug();if(!tripReady())return;if(!mapOK)return tripSay('Drawing needs the map, and it hasn’t loaded.',true);
+  const run=++trip.run;tripBusy('Finding route…');tripSay('');
+  try{if(!await loadTrip(run))return}catch(e){if(run===trip.run)tripErr(e);return}finally{if(run===trip.run)tripBusy()}
+  select(null);document.body.classList.add('drawing');$('#pad').hidden=false;drawArea(null);tripSay('');
+  if(phone.matches)requestAnimationFrame(()=>{map.resize();drawTrip(true)}); // the form steps aside, so use the taller map
+}
+function stopDrawing(){if($('#pad').hidden)return;pen=null;document.body.classList.remove('drawing');$('#pad').hidden=true;drawArea();if(phone.matches)requestAnimationFrame(()=>map.resize())}
+{
+  const pad=$('#pad'),at=e=>{const q=pad.getBoundingClientRect();return [clamp(e.clientX-q.left,0,q.width),clamp(e.clientY-q.top,0,q.height)]},hint=t=>{$('#padHint span').textContent=t};
+  const FIRST='Hold and draw a loop around part of your route';
+  pad.addEventListener('pointerdown',e=>{if(pen||e.button)return;e.preventDefault();pad.setPointerCapture(e.pointerId);pen={id:e.pointerId,px:[at(e)],ring:[map.unproject(at(e)).toArray()]};hint('Let go to finish')});
+  pad.addEventListener('pointermove',e=>{
+    if(!pen||e.pointerId!==pen.id)return;const p=at(e),l=pen.px.at(-1);if(Math.hypot(p[0]-l[0],p[1]-l[1])<4)return;
+    pen.px.push(p);pen.ring.push(map.unproject(p).toArray());if(!pen.f)pen.f=requestAnimationFrame(()=>{if(pen){pen.f=0;drawArea(pen.ring,true)}});
+  });
+  pad.addEventListener('pointerup',e=>{
+    if(!pen||e.pointerId!==pen.id)return;const {px,ring}=pen;pen=null;hint(FIRST);
+    const w=k=>Math.max(...px.map(p=>p[k]))-Math.min(...px.map(p=>p[k]));
+    if(px.length<4||Math.max(w(0),w(1))<16){drawArea(null);return} // a click or a twitch: keep waiting for a loop
+    trip.area=ring;stopDrawing();tripButtons();tripFind();
+  });
+  pad.addEventListener('pointercancel',()=>{pen=null;hint(FIRST);drawArea(null)});
+  pad.addEventListener('wheel',e=>{e.preventDefault();map.getCanvasContainer().dispatchEvent(new WheelEvent('wheel',e))},{passive:false});
+  hint(FIRST);
+}
+$('#areaBtn').onclick=startDrawing;$('#padHint button').onclick=stopDrawing;
+$('#areaOff').onclick=()=>{trip.area=null;drawArea();tripButtons();tripFind()};
+addEventListener('keydown',e=>{if(e.key==='Escape')stopDrawing()});
+/* address suggestions */
+let sugK=null,sugN=0,sugT,sugList=[],sugAt=-1;
+function closeSug(){clearTimeout(sugT);sugN++;sugK=null;sugAt=-1;const s=$('#sug');s.hidden=true;s.textContent='';for(const k of ['A','B']){const i=$('#trip'+k);i.setAttribute('aria-expanded',false);i.removeAttribute('aria-activedescendant')}}
+function pickSug(i){const p=sugList[i],k=sugK;if(!p||!k)return;trip[k]=p;const box=$('#trip'+k);box.value=p.label;closeSug();tripSay('');tripButtons();if(k==='A'&&!$('#tripB').value)$('#tripB').focus()}
+function markSug(i){sugAt=i;const o=[...$('#sug').children];o.forEach((x,j)=>x.setAttribute('aria-selected',j===i));const b=$('#trip'+sugK);if(i>=0)b.setAttribute('aria-activedescendant','sug'+i);else b.removeAttribute('aria-activedescendant')}
+for(const k of ['A','B']){
+  const box=$('#trip'+k);
+  box.addEventListener('input',()=>{
+    trip[k]=null;closeSug();tripButtons();if($('#tripMsg').classList.contains('bad'))tripSay(TRIP_HINT);const q=box.value.trim(),n=sugN;if(q.length<3)return;
+    sugT=setTimeout(async()=>{
+      let r;try{r=await findPlaces(q)}catch{return}
+      if(n!==sugN||document.activeElement!==box||!r.length)return;
+      sugK=k;sugList=r;sugAt=-1;const s=$('#sug');s.textContent='';
+      r.forEach((p,i)=>{const o=el('div','opt');o.id='sug'+i;o.setAttribute('role','option');o.setAttribute('aria-selected',false);o.append(el('b','',p.name),el('small','',p.sub));o.addEventListener('pointerdown',e=>e.preventDefault());o.onclick=()=>pickSug(i);s.append(o)});
+      s.style.top=box.offsetTop+box.offsetHeight+4+'px';s.style.left=box.offsetLeft+'px';s.style.width=box.offsetWidth+'px';s.hidden=false;box.setAttribute('aria-expanded',true);
+    },400);
+  });
+  box.addEventListener('keydown',e=>{
+    if(!sugK)return;const m=sugList.length;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();markSug((sugAt+(e.key==='ArrowDown'?1:sugAt<0?0:-1)+m)%m)}
+    else if(e.key==='Enter'&&sugAt>=0){e.preventDefault();pickSug(sugAt)}
+    else if(e.key==='Escape')closeSug();
+  });
+  box.addEventListener('blur',()=>setTimeout(()=>{if(sugK===k)closeSug()},150));
+}
+$('#trip').addEventListener('submit',e=>{e.preventDefault();if(!$('#tripGo').disabled)tripFind()});
+$('#tripSwap').onclick=()=>{closeSug();const a=$('#tripA'),b=$('#tripB');[a.value,b.value]=[b.value,a.value];[trip.A,trip.B]=[trip.B,trip.A]};
+$('#tripClear').onclick=()=>{tripStop();trip.A=trip.B=trip.line=trip.area=null;trip.key='';$('#tripA').value=$('#tripB').value='';tripSay(TRIP_HINT);drawTrip();drawArea();tripButtons()};
+const TRIP_HINT='Fills your 16 slots with cameras along the drive, in order.';tripSay(TRIP_HINT);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{closeSug();stopDrawing();const t=b.dataset.tab==='trip';$('.dwin').classList.toggle('trip',t);document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+/* ---------- rain and snow: NOAA/NWS MRMS radar (public domain, new frame about every 2 min) ---------- */
+const RADAR='https://opengeo.ncep.noaa.gov/geoserver/conus/', RAIN_LAYER={i:'conus_bref_qcd',t:'conus_pcpn_typ'}, RAIN_EVERY=120000;
+const RAIN_KEY=[['#c8c8c8','Snow'],['#73ffff','Cold rain'],['#0450a4','Steady rain'],['#ff3333','Showers'],['#990099','Hail'],['linear-gradient(90deg,#00f900 50%,#009700 50%)','Tropical']];
+const rain={on:!!store.get('rain')?.on,m:store.get('rain')?.m==='t'?'t':'i',frames:[],seq:0,at:0,err:false,empty:null,next:0};
+const rainURL=(l,w,h,bbox,t)=>`${RADAR}${l}/ows?service=WMS&version=1.1.1&request=GetMap&layers=${l}&styles=&format=image/png&transparent=true&srs=EPSG:3857&width=${w}&height=${h}&bbox=${bbox}&time=${t}`;
+const rainAwake=()=>rain.on&&mapOK&&!document.hidden&&document.body.classList.contains('open');
+function rainKick(){clearTimeout(rain.t);if(rainAwake())rain.t=setTimeout(rainRefresh,Math.max(0,rain.next-Date.now()))}
+async function rainRefresh(){
+  if(!rainAwake())return;const m=rain.m,l=RAIN_LAYER[m];
+  try{
+    const r=await fetch(`${RADAR}${l}/ows?service=WMS&version=1.3.0&request=GetCapabilities`,{cache:'no-cache',signal:AbortSignal.timeout(20000)});
+    if(!r.ok)throw Error(r.status);
+    const times=new DOMParser().parseFromString(await r.text(),'text/xml').querySelector('Dimension[name="time"]')?.textContent.trim().split(','),t=times?.at(-1).trim();
+    if(!t||!Date.parse(t))throw Error('no time');
+    if(!rain.on||rain.m!==m)return;
+    rain.err=false;rain.next=Date.now()+RAIN_EVERY;
+    if(rain.frames.at(-1)?.key!==l+t){rain.at=Date.parse(t);rainFrame(l,t);rainLook()}
+  }catch{if(rain.m!==m)return;rain.err=true;rain.next=Date.now()+60000}
+  rainPaint();rainKick();
+}
+/* the new frame loads on top of the old one, so the map never blinks */
+function rainFrame(l,t){
+  const f={id:'rain'+(++rain.seq),key:l+t,t};rain.frames.push(f);
+  map.addSource(f.id,{type:'raster',tiles:[rainURL(l,512,512,'{bbox-epsg-3857}',t)],tileSize:512,maxzoom:8,bounds:[-130,20,-60,55],attribution:'Radar: NOAA/NWS'});
+  map.addLayer({id:f.id,type:'raster',source:f.id,paint:{'raster-opacity':.62,'raster-fade-duration':0}},map.getStyle().layers.find(x=>x.type==='symbol')?.id);
+  const done=()=>{map.off('sourcedata',seen);clearTimeout(tm);rainDrop(f)},seen=e=>{if(e.sourceId===f.id&&e.tile&&map.getSource(f.id)&&map.isSourceLoaded(f.id))done()},tm=setTimeout(done,10000);
+  map.on('sourcedata',seen);
+}
+function rainDrop(keep){
+  const i=keep?rain.frames.indexOf(keep):rain.frames.length;if(i<1)return;
+  for(const f of rain.frames.splice(0,i)){if(map.getLayer(f.id))map.removeLayer(f.id);if(map.getSource(f.id))map.removeSource(f.id)}
+}
+/* an empty map is ambiguous, so check whether anything is falling in view and say so */
+let lookT,lookN=0;
+function rainLook(){
+  clearTimeout(lookT);if(!rain.on||!rain.frames.length)return;
+  lookT=setTimeout(async()=>{
+    const n=++lookN,f=rain.frames.at(-1);if(!f||!rainAwake())return;
+    const R=6378137,x=a=>R*a*Math.PI/180,y=a=>R*Math.log(Math.tan(Math.PI/4+a*Math.PI/360)),b=map.getBounds(),q=[x(b.getWest()),y(b.getSouth()),x(b.getEast()),y(b.getNorth())];
+    const w=512,h=clamp(Math.round(w*(q[3]-q[1])/(q[2]-q[0])),64,1024);
+    try{
+      const r=await fetch(rainURL(RAIN_LAYER[rain.m],w,h,q.join(),f.t),{signal:AbortSignal.timeout(15000)});if(!r.ok||!/image/.test(r.headers.get('content-type')||''))throw 0;
+      const bm=await createImageBitmap(await r.blob()),c=el('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(bm,0,0);
+      const d=g.getImageData(0,0,w,h).data;let wet=0;for(let i=3;i<d.length;i+=4)if(d[i])wet++;
+      if(n===lookN){rain.empty=!wet?'No':wet/(w*h)<.0005?'Almost no':null;rainPaint()}
+    }catch{if(n===lookN){rain.empty=null;rainPaint()}}
+  },500);
+}
+function rainPaint(){
+  $('#rainBtn').setAttribute('aria-pressed',rain.on);$('#rainBox').hidden=!rain.on;if(!rain.on)return;
+  document.querySelectorAll('#rainBox [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===rain.m));
+  $('#keyI').hidden=rain.m!=='i';$('#keyT').hidden=rain.m!=='t';
+  const age=Date.now()-rain.at,when=rain.at?`Radar from ${new Date(rain.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:'',msg=$('#rainMsg');
+  msg.classList.toggle('bad',rain.err||(!!rain.at&&age>15*60e3));
+  msg.textContent=rain.err?(when?`${when}. NOAA isn’t responding, trying again.`:'NOAA radar isn’t responding. Trying again in a minute.')
+    :!rain.at?'Loading radar…':age>15*60e3?`${when}, ${ago(age)}. NOAA hasn’t sent anything newer.`:when+(rain.empty?`. ${rain.empty} rain or snow in this view.`:`, ${ago(age)}`);
+}
+function rainSet(on,m){
+  const swap=m!==rain.m;rain.on=on;rain.m=m;store.set('rain',{on,m});
+  if(!on||swap){rain.next=0;rain.at=0;rain.empty=null;rain.err=false;lookN++}
+  if(!on&&map)rainDrop();rainPaint();rainKick();
+}
+$('#rainBtn').onclick=()=>rainSet(!rain.on,rain.m);
+document.querySelectorAll('#rainBox [data-m]').forEach(b=>b.onclick=()=>{if(b.dataset.m!==rain.m)rainSet(true,b.dataset.m)});
+$('#keyT').append(...RAIN_KEY.map(([c,t])=>{const s=el('span','',t),i=el('i');i.style.background=c;s.prepend(i);return s}));
+document.addEventListener('visibilitychange',rainKick);
+setInterval(()=>{if(rain.on&&!document.hidden)rainPaint()},20000);
+rainPaint();
+
+/* ---------- saved layouts (kept in this browser) ---------- */
+const cleanIds=a=>{const seen=new Set();return Array.from({length:N},(_,i)=>{const x=Array.isArray(a)?a[i]:null;return validId(x)&&!seen.has(x)&&seen.add(x)?x:null})};
+const readLays=()=>{const a=store.get('layouts');return Array.isArray(a)?a.filter(l=>l&&l.id&&typeof l.n==='string').map(l=>({id:String(l.id),n:l.n.slice(0,60),s:cleanIds(l.s),x:Array.isArray(l.x)?l.x.filter(validId):[],t:+l.t||0})):[]};
+let lays=readLays(), layOn=store.get('layoutOn'), layEdit=null, layDraft='';
+function keepLays(next){ // true only if the browser really stored it
+  store.set('layouts',next);const ok=JSON.stringify(readLays())===JSON.stringify(next);
+  if(ok)lays=next;else{store.set('layouts',lays);say('This browser didn’t save that. Private windows and full storage can block it.')}
+  return ok;
+}
+const setLayOn=id=>{layOn=id;store.set('layoutOn',id)};
+const sameLay=l=>l.s.join()===slots.join()&&l.x.slice().sort().join()===pausedIds().sort().join();
+function layTitle(){ // suggested name: main highway, then first and last town
+  const c=slots.filter(Boolean).map(getCam),n={};for(const x of c)if(x.r)n[x.r]=(n[x.r]||0)+1;
+  const r=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0],p=c.map(x=>x.p).filter(Boolean),a=p[0],b=p.at(-1),base=[r,a&&(a===b?a:`${a} to ${b}`)].filter(Boolean).join(', ')||'My cameras';
+  let t=base.slice(0,55),i=2;while(lays.some(l=>l.n.toLowerCase()===t.toLowerCase()))t=`${base.slice(0,52)} ${i++}`;return t;
+}
+const layInfo=l=>{const c=l.s.filter(Boolean),r=[...new Set(c.map(i=>getCam(i).r).filter(Boolean))];return plural(c.length,'camera')+(r.length?' · '+r.slice(0,3).join(', ')+(r.length>3?` +${r.length-3}`:''):'')};
+function saveLay(name){
+  const n=name.trim().slice(0,60);if(!n){$('#layName').focus();return}
+  const was=lays,old=lays.find(l=>l.n.toLowerCase()===n.toLowerCase()),l={id:old?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,s:slots.slice(),x:pausedIds(),t:Date.now()};
+  if(!keepLays(old?lays.map(q=>q===old?l:q):[l,...lays]))return;
+  setLayOn(l.id);layDraft='';paintLays();old?say(`Replaced “${n}” with these cameras.`,'Undo',()=>{keepLays(was);paintLays()}):say(`Saved “${n}”.`);
+}
+function loadLay(l){
+  tripStop();target=null;if(placing)stopPlacing();const back=layOn;openLays(false);
+  if(phone.matches)openDrawer(false);change(l.s.slice(),`Loaded “${l.n}”.`);setStills(l.x);setLayOn(l.id);$('#wall').scrollTop=0;
+  const undo=barFn;barFn=()=>{undo();setLayOn(back)};
+}
+function paintLays(){
+  const any=slots.some(Boolean),list=$('#layList'),none=$('#layNone');$('#laySave').hidden=!any;
+  const box=$('#layName');if(document.activeElement!==box||!box.value)box.value=layDraft||(any?layTitle():'');
+  none.hidden=any&&lays.length>0||!any&&lays.length>0;none.textContent=any?'Layouts you save will be listed here.':'No saved layouts yet. Add some cameras to the slots, then come back here to save them.';
+  list.textContent='';
+  for(const l of lays){
+    const e=el('div','lay'),on=l.id===layOn;
+    if(layEdit===l.id){
+      const f=el('form'),i=el('input'),b=el('button','btn','Rename');i.value=l.n;i.maxLength=60;i.setAttribute('aria-label',`New name for ${l.n}`);f.append(i,b);
+      f.onsubmit=ev=>{ev.preventDefault();const n=i.value.trim();if(!n)return i.focus();if(lays.some(q=>q!==l&&q.n.toLowerCase()===n.toLowerCase()))return say(`You already have a layout called “${n}”.`);layEdit=null;keepLays(lays.map(q=>q===l?{...l,n}:q));paintLays()};
+      i.onkeydown=ev=>{if(ev.key==='Escape'){ev.stopPropagation();layEdit=null;paintLays()}};e.append(f);list.append(e);i.focus();i.select();continue;
+    }
+    const g=el('button','go1');g.append(el('b','',l.n),el('small','',layInfo(l)));g.onclick=()=>loadLay(l);e.append(g);
+    if(on&&sameLay(l)){e.classList.add('on');g.setAttribute('aria-current','true')}
+    else if(on&&any){e.classList.add('on');const u=el('button','up','Update');u.title=`Save your changes to ${l.n}`;u.onclick=()=>saveLay(l.n);e.append(u)}
+    const ib=(ic,label,fn)=>{const b=el('button','ib');b.innerHTML=icon(ic);b.title=label;b.setAttribute('aria-label',`${label} ${l.n}`);b.onclick=fn;e.append(b)};
+    ib('pen','Rename',()=>{layEdit=l.id;paintLays()});
+    ib('bin','Delete',()=>{const was=lays;if(keepLays(lays.filter(q=>q!==l))){paintLays();say(`Deleted “${l.n}”.`,'Undo',()=>{keepLays(was);paintLays()},10000)}});
+    list.append(e);
+  }
+}
+function openLays(on){
+  const b=$('#laysBtn');if(on===!$('#lays').hidden)return;$('#lays').hidden=!on;b.setAttribute('aria-expanded',on);layEdit=null;layDraft='';
+  if(on){stopDrawing();lays=readLays();$('#layName').value='';paintLays();if(!touchOnly.matches){const f=slots.some(Boolean)&&!lays.some(sameLay)?$('#layName'):$('#layList button');f?.focus();if(f===$('#layName'))f.select()}}
+  else if($('#lays').contains(document.activeElement))b.focus();
+}
+$('#laysBtn').onclick=()=>openLays($('#lays').hidden);
+$('#laySave').addEventListener('submit',e=>{e.preventDefault();saveLay($('#layName').value)});
+$('#layName').addEventListener('input',e=>{layDraft=e.target.value});
+addEventListener('pointerdown',e=>{if(!$('#lays').hidden&&!e.target.closest('#lays,#laysBtn,#bar'))openLays(false)},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lays').hidden)openLays(false)});
+addEventListener('storage',e=>{if(e.key==='cctv.layouts'){lays=readLays();if(!$('#lays').hidden)paintLays()}});
 
 /* ---------- link + full screen ---------- */
 $('#linkBtn').onclick=async()=>{
@@ -587,7 +1063,7 @@ function readLink(){
   const a=m[1].split(',').slice(0,N).map(s=>{try{s=decodeURIComponent(s)}catch{return null}return validId(s)&&!seen.has(s)&&seen.add(s)?s:null});
   while(a.length<N)a.push(null);return a.some(Boolean)?a:null;
 }
-addEventListener('hashchange',()=>{const a=readLink();if(a)change(a,'Loaded the layout from the link.')});
+addEventListener('hashchange',()=>{const a=readLink();if(a){change(a,'Loaded the layout from the link.');setLayOn(null)}});
 if(!document.documentElement.requestFullscreen)$('#fullBtn').hidden=true;
 $('#fullBtn').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>say('This browser blocked full screen.'));
 
@@ -595,7 +1071,7 @@ $('#fullBtn').onclick=()=>document.fullscreenElement?document.exitFullscreen():d
 wideOnly();
 {const s=store.get('layout'),seen=new Set();if(Array.isArray(s?.s))slots=Array.from({length:N},(_,i)=>{const x=s.s[i];return validId(x)&&!seen.has(x)&&seen.add(x)?x:null});
  renderWall();(s?.x||[]).forEach(p=>{const t=tiles.get(p);if(t)t.paused=true});
- const linked=readLink();if(linked)change(linked,s?.s?.some(Boolean)?'Loaded the layout from the link.':null);
+ const linked=readLink();if(linked){change(linked,s?.s?.some(Boolean)?'Loaded the layout from the link.':null);setLayOn(null)}
  const open=store.get('open');openDrawer(phone.matches?false:open??true)}
 loadCameras();
 </script>
