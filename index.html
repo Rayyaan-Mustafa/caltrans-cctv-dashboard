@@ -35,6 +35,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #layList{overflow:auto}
 .lay{display:flex;align-items:center;gap:2px;padding-right:6px;border-top:1px solid #2a3338}
 .lay:first-child{border-top:0}
+.layh{padding:13px 12px 6px;font-size:12px;font-weight:600;color:var(--muted);border-top:1px solid var(--line)}
+.layh:first-child{border-top:0}
+.layh+.lay{border-top:0}
 .lay:hover{background:var(--raised)}
 .lay .go1{flex:1;min-width:0;text-align:left;padding:9px 6px 7px 12px}
 .lay b,.lay small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -81,6 +84,8 @@ body.drawing #tl,body.drawing #card{display:none}
 #rail{flex:none;width:var(--rail);background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;z-index:5}
 #rail button{width:44px;height:44px;border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:11px;line-height:1}
 #rail button:hover{background:var(--raised);color:var(--text)}
+#rail #tipBtn{width:48px;height:46px;border-radius:6px;display:grid;place-items:center;align-content:center;gap:3px;color:var(--muted);font-size:10.5px;line-height:1;text-decoration:none}
+#rail #tipBtn:hover{background:var(--raised);color:var(--amber)}
 #rail #mapBtn{height:64px;gap:4px;align-content:center;color:#fff;background:var(--sign);font-weight:600}
 #rail #laysBtn{height:56px;gap:4px;align-content:center;margin-bottom:auto}
 #rail #laysBtn[aria-expanded=true]{background:var(--raised);color:var(--text)}
@@ -272,6 +277,7 @@ body.placing .ctl{display:none}
   <button id="linkBtn" title="Copy layout link" aria-label="Copy layout link"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg></button>
   <button id="fullBtn" title="Full screen" aria-label="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button id="clearBtn" title="Clear all slots" aria-label="Clear all slots"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+  <a id="tipBtn" href="#" target="_blank" rel="noopener" title="Support this site" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z"/></svg><span>Support</span></a>
 </nav>
 <section id="lays" role="dialog" aria-label="Saved layouts" hidden>
   <form id="laySave" autocomplete="off"><label for="layName">Save the cameras you have now</label><div><input id="layName" maxlength="60" placeholder="Layout name" spellcheck="false" enterkeyhint="done"><button class="btn go">Save</button></div></form>
@@ -472,21 +478,27 @@ class Tile{
     const v=this.video=el('video');v.muted=true;v.playsInline=true;v.autoplay=true;v.disableRemotePlayback=true;
     v.setAttribute('aria-label',`${this.cam.r} ${this.cam.n}, live video`);this.img.after(v);this.set('starting');
     const src=MEDIA+this.cam.v,mine=()=>this.video===v;
-    this.gt=setTimeout(()=>mine()&&this.fail(),12000);
-    v.addEventListener('playing',()=>{if(!mine())return;clearTimeout(this.gt);this.pos=v.currentTime;this.posAt=Date.now();this.fails=0;if(this.state!=='live')this.set('live')});
+    this.t0=Date.now();this.gt=setTimeout(()=>mine()&&this.fail(),12000);
+    v.addEventListener('playing',()=>{if(!mine())return;clearTimeout(this.gt);this.pos=v.currentTime;this.posAt=Date.now();this.fails=0;if(this.state!=='live'){this.liveAt=Date.now();this.set('live')}});
     if(window.Hls&&Hls.isSupported()){
       const once={default:{maxTimeToFirstByteMs:9000,maxLoadTimeMs:10000,timeoutRetry:null,errorRetry:null}};
       const h=this.hls=new Hls({liveSyncDurationCount:2,maxBufferLength:20,backBufferLength:0,manifestLoadPolicy:once});let healed=false;
-      h.on(Hls.Events.ERROR,(_,d)=>{if(!d.fatal||!mine())return;if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!healed){healed=true;h.recoverMediaError()}else this.fail()});
+      h.on(Hls.Events.ERROR,(_,d)=>{if(!d.fatal||!mine())return;if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!healed){healed=true;h.recoverMediaError()}else if(!this.again())this.fail()});
       h.loadSource(src);h.attachMedia(v);
-    }else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=src;v.addEventListener('error',()=>mine()&&this.fail())}
+    }else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=src;v.addEventListener('error',()=>mine()&&(this.again()||this.fail()))}
     else return this.fail();
     v.play()?.catch(()=>{});
   }
   halt(){clearTimeout(this.gt);const v=this.video;this.video=null;this.hls?.destroy();this.hls=null;if(v){v.removeAttribute('src');v.load();v.remove()}}
   stop(){this.halt();this.set('idle');if(this.owed)this.wake()}
+  /* one of Caltrans's video servers can be down while the others work: a refusal within moments is worth asking again at once */
+  again(){
+    const live=this.state==='live';if(live&&Date.now()-this.liveAt>15000)this.quick=0;
+    if((!live&&Date.now()-this.t0>2500)||(this.quick||0)>=7)return false;
+    this.quick=(this.quick||0)+1;this.halt();this.set('starting');clearTimeout(this.rt);this.rt=setTimeout(()=>this.sync(),150+Math.random()*450);return true; // random, so slots don't retry in step
+  }
   fail(){ // back to the still, then try again after 30 s, 1, 2, 4 and at most 5 min
-    this.halt();this.failed=true;this.fails=(this.fails||0)+1;this.set('failed');if(this.owed)this.refresh();
+    this.halt();this.failed=true;this.quick=0;this.fails=(this.fails||0)+1;this.set('failed');if(this.owed)this.refresh();
     clearTimeout(this.rt);this.rt=setTimeout(()=>{this.failed=false;this.sync()},Math.min(300000,15000*2**this.fails));
   }
   watch(){const v=this.video;if(!v||this.state!=='live')return;if(v.currentTime!==this.pos){this.pos=v.currentTime;this.posAt=Date.now()}else if(Date.now()-this.posAt>25000)this.fail()}
@@ -543,7 +555,7 @@ function removeCam(id){const i=slots.indexOf(id),next=slots.slice();next[i]=null
 function startPlacing(id,moving){placing={id};document.body.classList.add('placing');if(phone.matches)openDrawer(false);say(`${moving?'Moving':'Placing'} ${getCam(id).n}. Choose a slot.`,'Cancel',stopPlacing,0)}
 function stopPlacing(){placing=null;document.body.classList.remove('placing');hush()}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&placing)stopPlacing()});
-$('#clearBtn').onclick=()=>{if(slots.some(Boolean)){change(Array(N).fill(null),'Cleared all slots.');setLayOn(null)}};
+$('#clearBtn').onclick=()=>{if(slots.some(Boolean)){change(Array(N).fill(null),'Cleared all slots.');setLayOn(null);if(trip.ready)clearTrip()}};
 
 /* ---------- dragging (pointer events, because map dots live on a canvas) ---------- */
 let drag=null;
@@ -727,10 +739,10 @@ async function findPlaces(q){
   }
   return out.slice(0,5);
 }
-async function findRoute(a,b){
+async function findRoute(a,b,via=[]){
   let err;
   for(const base of ROUTERS)try{
-    const r=await fetch(`${base}${a.lo.toFixed(6)},${a.la.toFixed(6)};${b.lo.toFixed(6)},${b.la.toFixed(6)}?overview=false&geometries=geojson&steps=true`,{signal:AbortSignal.timeout(20000)});
+    const r=await fetch(`${base}${[[a.lo,a.la],...via,[b.lo,b.la]].map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join(';')}?overview=false&geometries=geojson&steps=true`,{signal:AbortSignal.timeout(20000)});
     const j=await r.json().catch(()=>null);if(j?.code==='NoRoute'||j?.code==='NoSegment')return null;
     if(!r.ok||j?.code!=='Ok')throw Error('route '+r.status);
     const line=[];for(const leg of j.routes[0].legs)for(const s of leg.steps)for(const c of s.geometry.coordinates){const l=line.at(-1);if(!l||l[0]!==c[0]||l[1]!==c[1])line.push(c)}
@@ -787,7 +799,11 @@ async function stillWorks(c){
   }catch{return false}
 }
 async function streamWorks(c){
-  try{const r=await fetch(MEDIA+c.v,{signal:AbortSignal.timeout(5000)});return r.ok&&(await r.text()).includes('#EXT-X')}catch{return false}
+  for(let n=0;;n++){
+    const t=Date.now();
+    try{const r=await fetch(MEDIA+c.v,{signal:AbortSignal.timeout(5000)});return r.ok&&(await r.text()).includes('#EXT-X')}
+    catch{if(n>=6||Date.now()-t>2500)return false;await new Promise(f=>setTimeout(f,100+Math.random()*300))} // quick refusal: ask again; slow one: it's down
+  }
 }
 async function pickWorking(list,len,run){
   const t0=Date.now(),late=()=>Date.now()-t0>25000||run!==trip.run;let pick;
@@ -817,8 +833,9 @@ async function resolvePlace(k){
 async function loadTrip(run){
   const a=await resolvePlace('A'),b=await resolvePlace('B');
   if(Math.hypot(a.lo-b.lo,a.la-b.la)<.0005)throw {say:'Start and end are the same place.'};
-  const id=x=>x.lo.toFixed(5)+','+x.la.toFixed(5),key=id(a)+'>'+id(b);if(trip.line&&trip.key===key)return true;
-  const line=await findRoute(a,b);if(run!==trip.run)return false;
+  const v=trip.via,via=v&&a===v.a&&b===v.b?v.pts:v&&a===v.b&&b===v.a?v.pts.slice().reverse():[]; // only for the pair of places it was made for
+  const id=x=>x.lo.toFixed(5)+','+x.la.toFixed(5)+(via.length?'*':''),key=id(a)+'>'+id(b);if(trip.line&&trip.key===key)return true;
+  const line=await findRoute(a,b,via);if(run!==trip.run)return false;
   if(!line||line.length<2)throw {say:'There’s no driving route between those two places.'};
   if(trip.key!==id(b)+'>'+id(a))trip.area=null; // a drawn area belongs to its route, in either direction
   trip.line=line;trip.key=key;drawTrip(true);drawArea();tripButtons();return true;
@@ -923,7 +940,7 @@ function markSug(i){sugAt=i;const o=[...$('#sug').children];o.forEach((x,j)=>x.s
 for(const k of ['A','B']){
   const box=$('#trip'+k);
   box.addEventListener('input',()=>{
-    trip[k]=null;closeSug();tripButtons();if($('#tripMsg').classList.contains('bad'))tripSay(TRIP_HINT);const q=box.value.trim(),n=sugN;if(q.length<3)return;
+    trip[k]=null;trip.ready=false;closeSug();tripButtons();if($('#tripMsg').classList.contains('bad'))tripSay(TRIP_HINT);const q=box.value.trim(),n=sugN;if(q.length<3)return;
     sugT=setTimeout(async()=>{
       let r;try{r=await findPlaces(q)}catch{return}
       if(n!==sugN||document.activeElement!==box||!r.length)return;
@@ -942,7 +959,8 @@ for(const k of ['A','B']){
 }
 $('#trip').addEventListener('submit',e=>{e.preventDefault();if(!$('#tripGo').disabled)tripFind()});
 $('#tripSwap').onclick=()=>{closeSug();const a=$('#tripA'),b=$('#tripB');[a.value,b.value]=[b.value,a.value];[trip.A,trip.B]=[trip.B,trip.A]};
-$('#tripClear').onclick=()=>{tripStop();trip.A=trip.B=trip.line=trip.area=null;trip.key='';$('#tripA').value=$('#tripB').value='';tripSay(TRIP_HINT);drawTrip();drawArea();tripButtons()};
+function clearTrip(){tripStop();trip.A=trip.B=trip.line=trip.area=trip.via=null;trip.ready=false;trip.key='';$('#tripA').value=$('#tripB').value='';tripSay(TRIP_HINT);drawTrip();drawArea();tripButtons()}
+$('#tripClear').onclick=clearTrip;
 const TRIP_HINT='Fills your 16 slots with cameras along the drive, in order.';tripSay(TRIP_HINT);
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{closeSug();stopDrawing();const t=b.dataset.tab==='trip';$('.dwin').classList.toggle('trip',t);document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 
@@ -1038,10 +1056,45 @@ function saveLay(name){
   if(!keepLays(old?lays.map(q=>q===old?l:q):[l,...lays]))return;
   setLayOn(l.id);layDraft='';paintLays();old?say(`Replaced “${n}” with these cameras.`,'Undo',()=>{keepLays(was);paintLays()}):say(`Saved “${n}”.`);
 }
-function loadLay(l){
-  tripStop();target=null;if(placing)stopPlacing();const back=layOn;openLays(false);
-  if(phone.matches)openDrawer(false);change(l.s.slice(),`Loaded “${l.n}”.`);setStills(l.x);setLayOn(l.id);$('#wall').scrollTop=0;
+function applyLay(l,ids){
+  target=null;if(placing)stopPlacing();const back=layOn;openLays(false);if(phone.matches)openDrawer(false);
+  change(ids,`Loaded “${l.n}”.`);setStills(l.x);setLayOn(l.id);$('#wall').scrollTop=0;
   const undo=barFn;barFn=()=>{undo();setLayOn(back)};
+}
+function loadLay(l){tripStop();if(trip.ready)clearTrip();applyLay(l,l.s.slice())}
+
+/* ---------- ready-made layouts: always listed, never stored, can't be deleted ----------
+   all = the cameras nearest each resort on the drive from San Francisco, in driving order. The ten nearest that are working get used. */
+const SF={label:'San Francisco',lo:-122.40752,la:37.78794}, d3=a=>a.split(' ').map(x=>'d3.'+x);
+const READY=[
+  // Tioga, Sonora and Monitor passes close for winter, so this one goes by US-50 and US-395
+  {id:'ready-mammoth',n:'Mammoth Mountain',to:{label:'Mammoth Mountain',lo:-119.03717,la:37.65095},via:[[-119.7671,38.9541],[-118.91848,37.64111]],
+   all:[...d3('hwy50atwrightslake2 hwy50atwrightslake1 hwy50attwinbridges hwy50atsierraeb hwy50atechosummit hwy50atmeyers'),'d9.us395sr108sonorajunction','d9.us395bridgeport','d9.us395conwaysummit','d9.us395obsidiandome','d9.us395crestview','d9.sr203mammothmountain']},
+  {id:'ready-palisades',n:'Palisades Tahoe',to:{label:'Palisades Tahoe',lo:-120.23455,la:39.19662},via:[],
+   all:d3('hwy80atwhitmoregrade hwy80atkingvaleeb1 hwy80atkingvaleeb2 hwy80atkingvalewb hwy80atsodaspringseb hwy80atcastlepeak hwy80atdonnersummit hwy80atdonnerlake hwy80atoldagsta hwy80athwy89 hwy89atwestriver hwy89atolympicvalley')},
+  {id:'ready-sierra',n:'Sierra at Tahoe',to:{label:'Sierra-at-Tahoe',lo:-120.08038,la:38.80018},via:[],
+   all:d3('hwy50atspring hwy50atbedford snowed50eb1 snowed50eb2 slyparked50eb1 slyparked50eb2 hwy50atrivertonsandhouse hwy50aticehouse hwy50atwrightslake2 hwy50atwrightslake1 hwy50attwinbridges hwy50atsierraeb')}];
+const NEAREST=10, pause=ms=>new Promise(f=>setTimeout(f,ms));
+function ringAround(pts,pad=4000){ // a rounded outline that keeps every point at least `pad` metres inside
+  const p=[];for(const [lo,la] of pts)for(let k=0;k<12;k++){const t=k*Math.PI/6;p.push([lo+pad*Math.cos(t)/(111320*Math.cos(la*Math.PI/180)),la+pad*Math.sin(t)/111320])}
+  p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const half=q=>{const h=[];for(const v of q){while(h.length>1){const [a,b]=h.slice(-2);if((b[0]-a[0])*(v[1]-a[1])-(b[1]-a[1])*(v[0]-a[0])>0)break;h.pop()}h.push(v)}h.pop();return h};
+  return [...half(p),...half(p.reverse())];
+}
+async function loadReady(r){
+  clearTrip();const run=++trip.run;openLays(false);tripBusy(`Loading ${r.n}…`);
+  const down=new Set();await Promise.race([each(r.all,6,async i=>{if(!await recall('i',{id:i},stillWorks))down.add(i)}),pause(4000)]);
+  if(run!==trip.run)return;tripStop();
+  let ids=r.all.filter(i=>!down.has(i)).slice(-NEAREST);if(ids.length<5)ids=r.all.slice(-NEAREST); // most are down, or we're offline: show the usual ones
+  applyLay({...r,x:[]},[...ids,...Array(N-ids.length).fill(null)]);
+  // then show the drive and the area on the map; the cameras are already up if this part fails
+  trip.A=SF;trip.B=r.to;trip.via={a:SF,b:r.to,pts:r.via};trip.ready=true;$('#tripA').value=SF.label;$('#tripB').value=r.to.label;
+  tripSay(`The ${ids.length} nearest cameras to ${r.n} on the drive from San Francisco.`);tripButtons();const mine=++trip.run;
+  try{
+    for(let i=0;i<100&&!listReady;i++)await pause(300);if(mine!==trip.run||!await loadTrip(mine))return;
+    trip.area=ringAround([...ids.map(i=>cams.get(i)).filter(Boolean).map(c=>[c.lo,c.la]),[r.to.lo,r.to.la]]);drawArea();tripButtons();
+    if(mapOK){const b=new maplibregl.LngLatBounds();trip.area.forEach(c=>b.extend(c));map.fitBounds(b,{padding:30,duration:600})}
+  }catch{}
 }
 function paintLays(){
   const any=slots.some(Boolean),list=$('#layList'),none=$('#layNone');$('#laySave').hidden=!any;
@@ -1061,6 +1114,12 @@ function paintLays(){
     const ib=(ic,label,fn)=>{const b=el('button','ib');b.innerHTML=icon(ic);b.title=label;b.setAttribute('aria-label',`${label} ${l.n}`);b.onclick=fn;e.append(b)};
     ib('pen','Rename',()=>{layEdit=l.id;paintLays()});
     ib('bin','Delete',()=>{const was=lays;if(keepLays(lays.filter(q=>q!==l))){paintLays();say(`Deleted “${l.n}”.`,'Undo',()=>{keepLays(was);paintLays()},10000)}});
+    list.append(e);
+  }
+  list.append(el('div','layh','Ready-made ski trips'));
+  for(const q of READY){
+    const e=el('div','lay'),g=el('button','go1');g.append(el('b','',q.n),el('small','',`From San Francisco · ${NEAREST} nearest cameras`));g.onclick=()=>loadReady(q);e.append(g);
+    if(layOn===q.id&&any&&slots.every(i=>!i||q.all.includes(i))){e.classList.add('on');g.setAttribute('aria-current','true')}
     list.append(e);
   }
 }
@@ -1092,6 +1151,10 @@ function readLink(){
 addEventListener('hashchange',()=>{const a=readLink();if(a){change(a,'Loaded the layout from the link.');setLayOn(null)}});
 if(!document.documentElement.requestFullscreen)$('#fullBtn').hidden=true;
 $('#fullBtn').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>say('This browser blocked full screen.'));
+
+/* ---------- support link ---------- */
+const TIP=''; // the donation page's address. Leave empty to hide the button
+if(TIP){$('#tipBtn').href=TIP;$('#tipBtn').hidden=false}
 
 /* ---------- start ---------- */
 wideOnly();
