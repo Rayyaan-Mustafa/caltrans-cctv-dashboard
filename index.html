@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14181b">
 <title>Caltrans camera wall</title>
+<meta name="description" content="Watch up to 16 California highway cameras at once. Find the cameras along your drive, with live video and rain and snow radar. Free, no sign-up. Unofficial.">
+<!-- link preview: change these two addresses if the site moves -->
+<meta property="og:url" content="https://rayyaan-mustafa.github.io/caltrans-cctv-dashboard/">
+<meta property="og:image" content="https://rayyaan-mustafa.github.io/caltrans-cctv-dashboard/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Six live highway cameras on I-80 and Highway 89 in a snowstorm near Donner Summit">
+<meta property="og:type" content="website">
+<meta property="og:title" content="See your whole drive on California's highway cameras">
+<meta property="og:description" content="Up to 16 road cameras on one screen, with live video, your route, and rain and snow radar. Free, no sign-up. Unofficial.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b6b4b'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='6' width='9' height='9' rx='1'/%3E%3Crect x='17' y='6' width='9' height='9' rx='1'/%3E%3Crect x='6' y='17' width='9' height='9' rx='1'/%3E%3C/g%3E%3Crect x='17' y='17' width='9' height='9' rx='1' fill='%23ffb42e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cwwp2.dot.ca.gov">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&display=swap">
@@ -206,7 +217,7 @@ body.open #wait{left:calc(var(--rail) + var(--dw))}
 .ctl button svg{width:17px;height:17px}
 .tile:focus-within .ctl,.tile.active .ctl{opacity:1}
 @media (hover:hover){.tile:hover .ctl{opacity:1}.tile.has-video .stage{cursor:pointer}}
-@media (hover:none){.tile:not(.active) .ctl{pointer-events:none}.ctl button{width:40px;height:40px}}
+@media (hover:none){.tile:not(.active) .ctl{pointer-events:none}.ctl button{width:37px;height:37px}}
 /* wide cells: caption moves into the empty space beside the picture */
 @container cell (min-aspect-ratio:17/10) and (min-width:300px){
   .tile{flex-direction:row-reverse}
@@ -215,6 +226,16 @@ body.open #wait{left:calc(var(--rail) + var(--dw))}
   .cap .age{order:3}.cap .age::after{content:attr(data-l)}.cap .st{order:4;margin-top:auto;white-space:normal}
   .tile .cap .st span{display:inline!important}
 }
+/* one camera, full screen (after the rules above so it wins inside wide cells too) */
+.tile.full{position:fixed;inset:0;z-index:35;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0 0 env(safe-area-inset-bottom);background:#000;color:var(--text);flex-direction:column}
+.tile.full .cap{width:auto;height:52px;flex-direction:row;align-items:center;gap:12px;padding:0 16px 0 10px;font-size:17px}
+.tile.full .cap .nm{display:block;flex:1;white-space:nowrap}
+.tile.full .cap .age,.tile.full .cap .st{order:0;margin:0;white-space:nowrap}
+.tile.full .cap .st span{display:inline}
+.tile.full .ctl{top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));opacity:1;pointer-events:auto}
+.tile.full .ctl button{width:44px;height:44px;pointer-events:auto}
+.tile.full .ctl button svg{width:22px;height:22px}
+.tile.full .ctl .move,.tile.full .ctl .rm{display:none}
 /* dragging + placing */
 body.dragging,body.dragging *{cursor:grabbing!important}
 body.dragging .cell,body.placing .cell{outline:1px solid var(--sign-hi);outline-offset:-1px}
@@ -337,6 +358,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem('cctv.'+k))}catch
 const phone=matchMedia('(max-width:760px)'), touchOnly=matchMedia('(hover:none)');
 const ICON={
   pin:'<path d="M7 5v14l12-7z"/>', stop:'<path d="M7 7h10v10H7z"/>',
+  grow:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', shrink:'<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
   pen:'<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500 17.500 10"/>', bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -423,6 +445,7 @@ class Tile{
     this.ctl=el('div','ctl');
     const b=(cls,ic,label,fn)=>{const x=el('button',cls);x.innerHTML=icon(ic);x.title=label;x.setAttribute('aria-label',label);x.onclick=ev=>{ev.stopPropagation();fn()};this.ctl.append(x);return x};
     this.playB=b('play','stop','Show still image',()=>this.setPaused(!this.paused));
+    this.fullB=b('grow','grow','Full screen',()=>this.full?exitFull():enterFull(this));
     b('move','move','Move to another slot',()=>startPlacing(this.id,true));
     b('rm','x','Remove camera',()=>removeCam(this.id));
     this.cap=el('div','cap');this.stage.append(this.ctl);e.append(this.stage,this.cap);
@@ -438,7 +461,7 @@ class Tile{
     this.img.alt=`${c.r} ${c.n}, latest still image`;this.playB.hidden=!c.v;this.el.classList.toggle('has-video',!!c.v);
     this.paint();if(!hadVideo&&c.v)this.sync();
   }
-  get awake(){return !document.hidden&&this.visible}
+  get awake(){return !document.hidden&&(this.visible||!!this.full)}
   /* stills: next check = when Caltrans last changed the file + its interval */
   due(ms){clearTimeout(this.t);this.t=setTimeout(()=>this.refresh(),ms)}
   async refresh(){
@@ -468,7 +491,7 @@ class Tile{
   /* live video: plays by default; a few streams start at a time so slow ones don't hold up the rest */
   setPaused(on){this.paused=on;this.failed=false;this.fails=0;clearTimeout(this.rt);this.sync();this.paint();save()}
   sync(){
-    if(this.dead)return;const want=this.cam.v&&this.awake&&!this.paused&&!this.failed;
+    if(this.dead)return;const want=this.cam.v&&this.awake&&!this.paused&&!this.failed&&(!idle||!!this.full);
     if(!want){if(this.video)this.stop();else if(!this.failed&&this.state!=='idle')this.set('idle');return}
     if(this.video)return;
     if([...tiles.values()].filter(t=>t.video&&t.state==='starting').length<(probing?0:4))this.start();else if(this.state!=='starting')this.set('starting');
@@ -505,17 +528,50 @@ class Tile{
   paint(){
     const c=this.cam,s=this.state,cl=this.el.classList;
     for(const k of ['live','starting','failed'])cl.toggle(k,s===k);cl.toggle('paused',!!this.paused);
-    this.stTx.textContent=s==='live'?'LIVE':s==='starting'?'Starting video':s==='failed'?'Video not responding':c.v?(this.paused?'Live paused':'Live video'):c.o?'Out of service':c.stub&&!listReady?'':'Stills only';
+    this.stTx.textContent=s==='live'?'LIVE':s==='starting'?'Starting video':s==='failed'?'Video not responding':c.v?(this.paused?'Live paused':idle&&!this.full?'Paused, no activity':'Live video'):c.o?'Out of service':c.stub&&!listReady?'':'Stills only';
+    const fl=this.full?'Exit full screen':'Full screen';if(this.fullB.title!==fl){this.fullB.innerHTML=icon(this.full?'shrink':'grow');this.fullB.title=fl;this.fullB.setAttribute('aria-label',fl)}
     const l=this.paused?'Play live video':'Show still image';if(this.playB.title!==l||!this.lab){this.lab=1;this.playB.innerHTML=icon(this.paused?'pin':'stop');this.playB.title=l;this.playB.setAttribute('aria-label',l)}
     if(this.lm){const a=Date.now()-this.lm,iv=(c.f||5)*60e3;const w=s==='live'?'':ago(a);this.age.dataset.l=w;this.age.dataset.s=w.replace('just ','').replace(/ (m|h|d).*/,'$1');this.age.classList.toggle('old',a>iv*3+300e3);this.age.title=`Image from ${new Date(this.lm).toLocaleString()}. ${every(c)}.`}
   }
-  destroy(){this.dead=true;clearTimeout(this.t);clearTimeout(this.rt);this.halt();pump();io.unobserve(this.el);this.el.remove();if(this.url)URL.revokeObjectURL(this.url)}
+  destroy(){if(fullT===this)exitFull();this.dead=true;clearTimeout(this.t);clearTimeout(this.rt);this.halt();pump();io.unobserve(this.el);this.el.remove();if(this.url)URL.revokeObjectURL(this.url)}
 }
 let pumpT;function pump(){clearTimeout(pumpT);pumpT=setTimeout(()=>{for(const t of tiles.values())t.sync()},0)}
 function setActive(t){for(const x of tiles.values())x.el.classList.toggle('active',x===t)}
 setInterval(()=>{if(!document.hidden)for(const t of tiles.values()){t.watch();t.paint()}},5000);
 document.addEventListener('visibilitychange',()=>{for(const t of tiles.values())t.wake()});
 addEventListener('online',()=>{for(const t of tiles.values()){t.owed=true;t.wake()}});
+
+/* video pauses after 5 minutes with no activity (stills keep updating); any movement brings it back. A full screen camera keeps playing */
+const IDLE_MS=5*60e3, IDLE_MSG='Video paused after 5 minutes with no activity. Move the mouse or tap to bring it back.';
+let lastAct=Date.now(), idle=false;
+function poke(){lastAct=Date.now();if(!idle)return;idle=false;if(!$('#bar').hidden&&$('#bar span').textContent===IDLE_MSG)hush();pump();for(const t of tiles.values())t.paint()}
+for(const ev of ['pointermove','pointerdown','keydown','wheel','touchstart','scroll'])addEventListener(ev,poke,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poke()});
+function idleCheck(){if(!idle&&!document.hidden&&Date.now()-lastAct>=IDLE_MS&&[...tiles.values()].some(t=>t.video&&!t.full)){idle=true;pump();for(const t of tiles.values())t.paint();say(IDLE_MSG,null,null,0)}}
+setInterval(idleCheck,10e3);
+
+/* one camera full screen: real full screen where the browser allows it, otherwise it fills the window (iPhone) */
+let fullT=null;
+function enterFull(t){
+  if(fullT&&fullT!==t)exitFull();
+  fullT=t;t.full=true;t.native=false;t.el.classList.add('full');t.paint();
+  const rq=t.el.requestFullscreen||t.el.webkitRequestFullscreen;
+  const fill=()=>{if(fullT!==t||t.native)return;document.body.append(t.el);t.video?.play()?.catch(()=>{})};
+  if(rq){t.native=true;try{Promise.resolve(rq.call(t.el)).catch(()=>{t.native=false;fill()})}catch{t.native=false;fill()}}
+  else fill();
+  t.sync();
+}
+function exitFull(){
+  const t=fullT;if(!t)return;fullT=null;t.full=false;t.el.classList.remove('full');
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fe===t.el){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{Promise.resolve(ex.call(document)).catch(()=>{})}catch{}}
+  t.native=false;if(!t.dead){t.visible=true;io.unobserve(t.el);io.observe(t.el)} // ask again whether its slot is on screen
+  if(!t.dead&&t.el.parentNode===document.body){const i=slots.indexOf(t.id);if(i>=0){cells[i].append(t.el);t.video?.play()?.catch(()=>{})}else t.el.remove()}
+  t.paint();t.sync();
+}
+const fsChange=()=>{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(fullT?.native&&fe!==fullT.el)exitFull()};
+document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fullT&&!fullT.native)exitFull()});
 
 /* ---------- the 16 slots ---------- */
 let slots=Array(N).fill(null), target=null, placing=null;
@@ -530,7 +586,7 @@ function renderWall(){
   for(const [id,t] of tiles)if(!slots.includes(id)){t.destroy();tiles.delete(id)}
   slots.forEach((id,i)=>{
     const c=cells[i];c.classList.toggle('has',!!id);
-    if(id){let t=tiles.get(id);if(!t)tiles.set(id,t=new Tile(id));if(t.el.parentNode!==c){c.append(t.el);t.video?.play()?.catch(()=>{})}}
+    if(id){let t=tiles.get(id);if(!t)tiles.set(id,t=new Tile(id));if(t.el.parentNode!==c&&!t.full){c.append(t.el);t.video?.play()?.catch(()=>{})}}
   });
   if(target!=null&&slots[target])target=null;
   cells.forEach((c,i)=>c.classList.toggle('target',i===target));

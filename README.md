@@ -27,6 +27,7 @@ This is an unofficial project. It isn't affiliated with or endorsed by Caltrans,
 Some other things to know:
 
 - Click a slot to switch between live video and the still image.
+- Press the full screen button on a camera to watch just that one. Press it again or Esc to go back. On iPhone, the camera fills the browser window instead.
 - Drag one slot onto another to swap them.
 - The link button copies a link to your current cameras, so you can open them on another device or share them.
 
@@ -40,6 +41,7 @@ On the map, amber dots have live video, blue dots have still images only, and ho
 - **Cameras go down often.** If a stream doesn't respond, the slot shows the still image and keeps trying.
 - **Radar has blind spots.** It can miss light rain and snow, especially behind mountains.
 - **Video uses data.** A full wall of live video can use a lot of a mobile plan.
+- **Video pauses when you step away.** After 5 minutes with no mouse, keyboard or touch activity, live video stops and the still images keep updating. Move the mouse or tap to bring it back. A camera you have in full screen keeps playing.
 
 ## Privacy
 
@@ -52,7 +54,7 @@ On the map, amber dots have live video, blue dots have still images only, and ho
 
 The whole app is one file, `index.html`, with no server behind it. To run your own copy, download that file and open it in a browser.
 
-It reads the public Caltrans camera lists, checks each still image only when its next update is due, and pauses slots that are off screen or in a background tab.
+It reads the public Caltrans camera lists, checks each still image only when its next update is due, and pauses slots that are off screen or in a background tab. Live video also pauses after 5 minutes with no activity, to go easy on Caltrans's video servers.
 
 ## Credits
 
