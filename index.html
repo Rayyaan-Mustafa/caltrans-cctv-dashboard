@@ -105,6 +105,7 @@ body.open #drawer{width:var(--dw)}
 #mapMsg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
 #tl{position:absolute;left:10px;top:10px;z-index:2;display:grid;gap:8px;justify-items:start;pointer-events:none}
 #tl>*{pointer-events:auto}
+#prog .spin{width:16px;height:16px;border-width:2px;margin-top:-3px}
 #rain{background:var(--panel);border:1px solid var(--line);border-radius:6px;max-width:min(266px,calc(100vw - 80px))}
 #rainBtn{display:flex;align-items:center;gap:10px;width:100%;height:36px;padding:0 11px 0 9px;border-radius:5px;font-weight:600}
 #rainBtn:hover{background:var(--raised)}
@@ -124,7 +125,7 @@ body.open #drawer{width:var(--dw)}
 #keyT i{width:11px;height:11px;border-radius:2px;flex:none}
 #rainMsg{margin:0;font-size:12px;color:var(--muted)}
 #rainMsg.bad{color:var(--bad)}
-#prog{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px 4px}
+#prog{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px 4px}
 #results{max-height:42%;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none}
 .note{padding:10px 12px;color:var(--muted)}
 .row{display:grid;grid-template-columns:28px 1fr auto auto;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #2a3338;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -145,6 +146,7 @@ body.open #drawer{width:var(--dw)}
 .btn:hover{background:var(--raised)}
 .btn.go{background:var(--sign);border-color:var(--sign);font-weight:600}
 .btn.go:hover{background:var(--sign-hi)}
+#tripGo{display:flex;align-items:center;gap:9px}
 #card .close{position:absolute;right:6px;top:6px;width:34px;height:34px;display:grid;place-items:center;color:var(--muted);z-index:1}
 #grip{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:col-resize;z-index:3;touch-action:none}
 #grip:hover,#grip:focus-visible{background:var(--sign)}
@@ -164,7 +166,7 @@ body.open #drawer{width:var(--dw)}
 .stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .stage video{opacity:0;background:var(--cell);transition:opacity .15s}
 .tile.live .stage video{opacity:1}
-.stage .none{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted);padding:8px;font-size:13px}
+.stage .none{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted);padding:8px;font-size:13px;justify-items:center;gap:9px}
 .cap{flex:none;height:26px;display:flex;align-items:center;gap:7px;padding:0 8px 0 4px;background:var(--panel);font-size:12.5px;line-height:1.2}
 .cap .shield{flex:none}
 .cap .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;padding-top:2px}
@@ -176,8 +178,22 @@ body.open #drawer{width:var(--dw)}
 .tile:not(.live):not(.starting):not(.failed) .cap .st span{display:none}
 .tile.live .st{color:var(--amber);font-weight:700}
 .tile.failed .st{color:var(--bad)}
-.tile.starting .st .dot{animation:bl 1s infinite alternate}
-@keyframes bl{to{opacity:.2}}
+.tile.starting .st .dot{width:12px;height:12px;background:none;border:2px solid var(--line);border-top-color:var(--amber);animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+@keyframes bl{to{opacity:.35}}
+/* waiting */
+.spin{display:block;flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--amber);animation:turn .8s linear infinite}
+.btn .spin{width:14px;height:14px;border-width:2px;border-color:rgba(255,255,255,.35);border-top-color:#fff;margin-top:-2px}
+#wait{position:fixed;z-index:4;top:0;right:0;bottom:0;left:var(--rail);display:grid;place-items:center;padding:20px;background:rgba(14,17,19,.72);animation:showup .2s .12s backwards}
+body.open #wait{left:calc(var(--rail) + var(--dw))}
+@keyframes showup{from{opacity:0}}
+#wait>div{display:grid;justify-items:center;gap:6px;text-align:center;width:min(320px,100%);background:var(--panel);border:1px solid var(--muted);border-radius:10px;padding:24px 22px 18px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#wait .spin{width:46px;height:46px;border-width:5px;margin-bottom:10px}
+#wait b{font-size:17px;line-height:1.25;text-wrap:balance}
+#wait small{text-wrap:balance}
+#wait span{font-size:15px;font-weight:600;color:var(--amber);min-height:20px}
+#wait small{font-size:13px;color:var(--muted)}
+#wait .btn{margin-top:10px}
 .tile.live .none{display:none}
 .ctl{position:absolute;right:6px;top:6px;display:flex;gap:4px;opacity:0;transition:opacity .12s}
 .ctl button{width:32px;height:32px;border-radius:5px;background:rgba(20,24,27,.88);display:grid;place-items:center}
@@ -243,9 +259,10 @@ body.placing .ctl{display:none}
   .find input{font-size:16px;height:42px}.ends{grid-template-columns:auto 1fr 40px}#trip .btn{height:42px}body.drawing .find{display:none}
   .row{cursor:default}.row .add{height:40px}.seg button{height:36px}.btn{height:40px}
   #card .top img{width:120px}
+  #wait,body.open #wait{left:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:16}
   #bar{bottom:calc(68px + env(safe-area-inset-bottom));width:max-content}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.spin.spin,.tile.starting .st .dot.dot{animation:bl .9s infinite alternate!important}}
 </style>
 </head>
 <body>
@@ -284,7 +301,7 @@ body.placing .ctl{display:none}
     </div>
     <div id="results" hidden></div>
     <div id="mapWrap"><div id="map"></div><div id="mapMsg" hidden></div><div id="pad" hidden></div><div id="padHint"><span></span><button type="button">Cancel</button></div><div id="tl">
-      <div id="prog" role="status" hidden></div>
+      <div id="prog" role="status" hidden><i class="spin"></i><span></span></div>
       <div id="rain" hidden>
         <button id="rainBtn" aria-pressed="false" aria-controls="rainBox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.500-7.970A5.500 5.500 0 0 1 17 8.500 3.300 3.300 0 0 1 17.500 15M8.500 18l-1 2.500M12.500 16l-1.800 4.500M16.500 18l-1 2.500"/></svg>Rain and snow<i class="sw"></i></button>
         <div id="rainBox" hidden>
@@ -300,6 +317,7 @@ body.placing .ctl{display:none}
   <div id="grip" role="separator" aria-orientation="vertical" aria-label="Resize map" tabindex="0"></div>
 </aside>
 <main id="wall"><h1 class="sr">Caltrans camera wall</h1><div id="grid"></div></main>
+<div id="wait" hidden><div><i class="spin"></i><b role="status"></b><span aria-hidden="true"></span><small></small><button type="button" class="btn">Cancel</button></div></div>
 <div id="bar" role="status" hidden><span></span><button hidden></button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
@@ -345,10 +363,10 @@ async function loadCameras(force){
   const cached=store.get('list');
   if(cached?.v===2&&cached.a?.length){adopt(cached.a);if(!force&&Date.now()-cached.t<LIST_TTL)return}
   const prog=$('#prog');let done=0;const by={},failed=[];
-  if(!cams.size){prog.hidden=false;prog.textContent='Loading camera list…'}
+  if(!cams.size){prog.hidden=false;prog.lastChild.textContent='Loading camera list…'}
   await Promise.all(Array.from({length:12},(_,i)=>i+1).map(async d=>{
     try{by[d]=await fetchDistrict(d)}catch{failed.push(d);by[d]=[...cams.values()].filter(c=>c.d===d)}
-    prog.textContent=`Loading cameras: ${++done} of 12 districts`;
+    prog.lastChild.textContent=`Loading cameras: ${++done} of 12 districts`;
   }));
   const all=Object.values(by).flat();prog.hidden=true;
   if(all.length)adopt(all);
@@ -395,7 +413,7 @@ class Tile{
     this.id=id;this.visible=true;this.miss=0;this.lm=0;this.state='idle';
     const e=this.el=el('div','tile');e._t=this;
     this.stage=el('div','stage');this.img=el('img');this.img.draggable=false;this.img.hidden=true;
-    this.none=el('div','none','Loading image…');this.stage.append(this.img,this.none);
+    this.none=el('div','none');this.none.append(el('i','spin'),el('span','','Loading image…'));this.stage.append(this.img,this.none);
     this.ctl=el('div','ctl');
     const b=(cls,ic,label,fn)=>{const x=el('button',cls);x.innerHTML=icon(ic);x.title=label;x.setAttribute('aria-label',label);x.onclick=ev=>{ev.stopPropagation();fn()};this.ctl.append(x);return x};
     this.playB=b('play','stop','Show still image',()=>this.setPaused(!this.paused));
@@ -628,7 +646,7 @@ function initMap(){
     }catch{}}
     const font=['Noto Sans Regular'],E=fc([]);
     map.addSource('sites',{type:'geojson',data:E,cluster:true,clusterRadius:36,clusterMaxZoom:10,clusterProperties:{sum:['+',['get','n']]}});
-    map.addSource('trip',{type:'geojson',data:E,attribution:'Route: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS</a>, places: <a href="https://photon.komoot.io">Photon</a>'});map.addSource('ends',{type:'geojson',data:E});
+    map.addSource('trip',{type:'geojson',data:E,attribution:'Route: <a href="https://routing.openstreetmap.de/about.html" target="_blank">FOSSGIS</a>, places: <a href="https://photon.komoot.io" target="_blank">Photon</a> | <a href="https://www.openstreetmap.org/fixthemap" target="_blank">Fix the map</a>'});map.addSource('ends',{type:'geojson',data:E});
     const round={'line-cap':'round','line-join':'round'};
     map.addSource('area',{type:'geojson',data:E});
     map.addLayer({id:'areaf',type:'fill',source:'area',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#ffb42e','fill-opacity':.1}});
@@ -774,12 +792,13 @@ async function streamWorks(c){
 async function pickWorking(list,len,run){
   const t0=Date.now(),late=()=>Date.now()-t0>25000||run!==trip.run;let pick;
   for(const x of list){x.live=!!x.c.v;x.keep=x.out=x.img=x.vid=false}
+  let most=0;const tick=()=>{if(run!==trip.run)return;most=Math.max(most,pick.filter(x=>x.keep).length);waitCount(most,pick.length)};
   for(;;){
-    pick=pickSpread(list.filter(x=>!x.out),len,N);if(late())return pick;
+    pick=pickSpread(list.filter(x=>!x.out),len,N);if(late())return pick;tick();
     const im=pick.filter(x=>!x.img);
-    if(im.length){await each(im,6,async x=>{if(await recall('i',x.c,stillWorks))x.img=true;else x.out=true});for(const x of pick)if(x.img&&!x.live)x.keep=true;if(im.some(x=>x.out))continue}
+    if(im.length){await each(im,6,async x=>{if(await recall('i',x.c,stillWorks))x.img=true;else x.out=true});for(const x of pick)if(x.img&&!x.live)x.keep=true;tick();if(im.some(x=>x.out))continue}
     const vi=pick.filter(x=>x.live&&!x.vid);if(!vi.length)break;
-    await each(vi,5,async x=>{if(await recall('v',x.c,streamWorks))x.vid=x.keep=true;else x.live=false});
+    await each(vi,5,async x=>{if(late())return;if(await recall('v',x.c,streamWorks))x.vid=x.keep=true;else x.live=false;tick()});if(late())return pick;
     if(vi.every(x=>x.vid))break;
   }
   if(pick.length<N){ // room left: a few streams work even when the still is down
@@ -810,11 +829,18 @@ function tripReady(){
   if(!listReady){tripSay('The camera list is still loading. Try again in a moment.',true);return false}
   return true;
 }
-function tripBusy(label){const g=$('#tripGo');g.disabled=!!label;g.textContent=label||'Find cameras';$('#areaBtn').disabled=!!label}
+function tripBusy(label){ // spinner in the button and over the slots, until the search ends
+  const g=$('#tripGo'),w=$('#wait');g.disabled=!!label;g.textContent=label?'Working…':'Find cameras';if(label)g.prepend(el('i','spin'));$('#areaBtn').disabled=!!label;
+  w.hidden=!label;$('#wall').inert=!!label;if(label){hush();waitSay(label);if(touchOnly.matches)document.activeElement?.blur()}
+}
+function waitSay(title,note=''){const w=$('#wait');w.querySelector('b').textContent=title;w.querySelector('small').textContent=note;w.querySelector('span').textContent=''}
+function waitCount(n,of){$('#wait span').textContent=`${n} of ${of} ready`}
+function tripCancel(){tripStop();tripSay('Search cancelled. Your slots are unchanged.');if(!touchOnly.matches)$('#tripGo').focus()}
+$('#wait button').onclick=tripCancel;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wait').hidden)tripCancel()});
 function tripStop(){trip.run++;tripBusy();if(probing){probing=false;pump()}}
 const tripErr=e=>tripSay(e?.say||(navigator.onLine===false?'You’re offline.':'The route service isn’t responding. Try again in a minute.'),true);
 async function tripFind(){
-  closeSug();if(!tripReady())return;const run=++trip.run;tripBusy('Finding cameras…');tripSay('');
+  closeSug();if(!tripReady())return;const run=++trip.run;tripBusy('Finding your route…');tripSay('');
   try{
     if(!await loadTrip(run))return;
     const {len:all,list:every}=alongRoute(trip.line),mi=all/MILE;let list=every,from=0,len=all;
@@ -825,7 +851,7 @@ async function tripFind(){
     }
     head+='. ';
     if(!list.length)return tripSay(head+(every.length?'Your slots are unchanged. Try drawing a bigger area over the route.':'Your slots are unchanged.'),!!every.length);
-    tripSay(head+'Checking which ones are working…');probing=true;
+    tripSay(head);waitSay(trip.area?'Checking cameras in your area…':'Checking cameras on your route…','Each one is tested so you don’t get dead cameras. It usually takes 5 to 20 seconds.');probing=true;
     const pick=await pickWorking(list,len,run);if(run!==trip.run)return;
     if(!pick.length)return tripSay(head+'None are sending pictures right now, so your slots are unchanged.',true);
     const nv=pick.filter(x=>x.live).length,ns=pick.length-nv,down=list.filter(x=>x.out||(x.c.v&&!x.live&&!pick.includes(x))).length;
@@ -862,7 +888,7 @@ function tripButtons(){
 }
 async function startDrawing(){
   closeSug();if(!tripReady())return;if(!mapOK)return tripSay('Drawing needs the map, and it hasn’t loaded.',true);
-  const run=++trip.run;tripBusy('Finding route…');tripSay('');
+  const run=++trip.run;tripBusy('Finding your route…');tripSay('');
   try{if(!await loadTrip(run))return}catch(e){if(run===trip.run)tripErr(e);return}finally{if(run===trip.run)tripBusy()}
   select(null);document.body.classList.add('drawing');$('#pad').hidden=false;drawArea(null);tripSay('');
   if(phone.matches)requestAnimationFrame(()=>{map.resize();drawTrip(true)}); // the form steps aside, so use the taller map
