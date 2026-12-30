@@ -6,7 +6,7 @@ Watch up to 16 California highway cameras at once, live, in your browser.
 
 It's free, with nothing to install and no account to create. It works on computers, tablets and phones.
 
-This is an unofficial project. It isn't affiliated with or endorsed by Caltrans, NOAA or the National Weather Service.
+This is an unofficial project. It isn't affiliated with or endorsed by Caltrans, NOAA, the National Weather Service or any ski resort.
 
 ## What you can do
 
@@ -16,6 +16,7 @@ This is an unofficial project. It isn't affiliated with or endorsed by Caltrans,
 - **Focus on one stretch.** Draw a loop around part of your route to use only the cameras inside it.
 - **See rain and snow.** Turn on National Weather Service radar over the map.
 - **Save your layouts.** Name the sets of cameras you check often and switch between them.
+- **Start with a ski trip.** Ready-made layouts show the 10 nearest working cameras on the drive from San Francisco to Mammoth Mountain, Palisades Tahoe and Sierra at Tahoe.
 
 ## Getting started
 
