@@ -1,39 +1,68 @@
 # Caltrans camera wall
 
-A personal dashboard for Caltrans highway cameras: a pull-out map of every camera, and 16 slots to drop them into.
+Watch up to 16 California highway cameras at once, live, in your browser.
 
-## Run it
+**[Open the camera wall](https://rayyaan-mustafa.github.io/caltrans-cctv-dashboard/)**
 
-Open `index.html` in a browser. There is nothing to install or build. It needs an internet connection.
+It's free, with nothing to install and no account to create. It works on computers, tablets and phones.
 
-## Use it
+This is an unofficial project. It isn't affiliated with or endorsed by Caltrans, NOAA or the National Weather Service.
 
-- **Add a camera:** drag a dot from the map to a slot. Or click a dot and use **Add to slot**.
-- **Rearrange:** drag one slot onto another to swap them.
-- **Live video:** plays automatically where a camera has it. Click a slot to switch to the still image, and click again to go back to live. If a stream doesn't respond, the still stays up and the page keeps retrying.
-- **Phone:** tap a slot number, pick a camera, then tap **Add to slot**. Tap a filled slot to switch between live and still. Live video can use a lot of mobile data.
-- **Map colors:** amber dots have live video, blue dots have still images only, hollow dots are listed as out of service. A number on a dot means several cameras share that spot.
-- **Along a route:** open the **Along a route** tab, enter a start and an end, and press **Find cameras**. The slots fill with working cameras in driving order. When there are more than 16, live video comes first, then the most even spacing along the drive.
-- **Just part of the route:** once both places are in, press **Draw an area**, then hold and draw a loop on the map. Only cameras along the route inside the loop are used. **Remove area** goes back to the whole route.
-- **Saved layouts:** press **Layouts** in the sidebar to name and save the cameras you have now, or to load, rename, update or delete ones you saved. They are kept in that browser only.
-- **Rain and snow:** turn on the radar from the button on the map. **How heavy** shows intensity and **What kind** separates rain from snow.
+## What you can do
 
-The page remembers your current cameras by itself. **Copy layout link** carries them to another device once the page is hosted.
+- **See every camera on a map.** More than 3,600 Caltrans cameras, searchable by route, city or street.
+- **Build your own wall.** Put cameras in 16 slots. Live video plays by itself where a camera has it, and the rest show the latest still image.
+- **Check a drive before you leave.** Enter a start and an end, and the slots fill with working cameras along the way, in driving order.
+- **Focus on one stretch.** Draw a loop around part of your route to use only the cameras inside it.
+- **See rain and snow.** Turn on National Weather Service radar over the map.
+- **Save your layouts.** Name the sets of cameras you check often and switch between them.
 
-## Host it on GitHub Pages
+## Getting started
 
-1. Put `index.html` in the root of a repository.
-2. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, and pick your main branch and the root folder.
+1. Open the map and drag a dot onto a slot. On a phone, tap an empty slot, pick a camera, then tap **Add to slot**.
+2. To fill the slots from a trip, open **Along a route**, enter your start and end, and press **Find cameras**. This usually takes 5 to 20 seconds, because each camera is tested first.
+3. To keep what you have, press **Layouts** in the sidebar and save it.
+
+Some other things to know:
+
+- Click a slot to switch between live video and the still image.
+- Drag one slot onto another to swap them.
+- The link button copies a link to your current cameras, so you can open them on another device or share them.
+
+On the map, amber dots have live video, blue dots have still images only, and hollow dots are listed as out of service. A number on a dot means several cameras share that spot.
+
+## Before you rely on it
+
+- **Don't use it while driving.** Check your route before you leave, or have a passenger look.
+- **It isn't an official source.** For closures, chain controls and emergencies, use [Caltrans QuickMap](https://quickmap.dot.ca.gov) or follow official instructions.
+- **"Live" is slightly behind.** Video usually runs 20 to 30 seconds late. Still images update every 1 to 60 minutes, depending on the camera.
+- **Cameras go down often.** If a stream doesn't respond, the slot shows the still image and keeps trying.
+- **Radar has blind spots.** It can miss light rain and snow, especially behind mountains.
+- **Video uses data.** A full wall of live video can use a lot of a mobile plan.
+
+## Privacy
+
+- There are no accounts, ads or analytics.
+- Your cameras, saved layouts and map position are stored only in your browser.
+- Places you type are sent to Photon to look them up, and the start and end points are sent to a routing server to find the drive. This page doesn't save them, and they aren't included in layout links.
+- Your browser loads cameras, maps, radar, fonts and code directly from the services below, so they can see your IP address, as with any website.
 
 ## How it works
 
-- Camera lists come from the [Caltrans CCTV data feeds](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm), one file per district. They are cached for 12 hours.
-- Each still is checked again when its next update is due: the time Caltrans last changed the file, plus that camera's stated interval, plus 8 seconds.
-- Slots stop updating and streaming while the tab is hidden or the slot is scrolled out of view.
-- Live video runs about 20 to 30 seconds behind.
-- Place search uses [Photon](https://photon.komoot.io) and driving routes use the [FOSSGIS OSRM server](https://routing.openstreetmap.de/about.html). Both are free, shared community services built on OpenStreetMap, so keep use light. The places you type are sent to them. They are not saved by this page or included in layout links.
-- Before filling slots from a route, the page checks each pick and skips cameras that show Caltrans's "Temporarily Unavailable" card, have an image more than a day old, or have a stream that doesn't respond.
-- Radar comes straight from [NOAA/National Weather Service map services](https://opengeo.ncep.noaa.gov/), which are public domain and free. A new frame arrives about every 2 minutes. Radar can miss light rain and snow, especially behind mountains.
-- Map: [MapLibre GL JS](https://maplibre.org) with [OpenFreeMap](https://openfreemap.org) tiles. Video: [hls.js](https://github.com/video-dev/hls.js).
+The whole app is one file, `index.html`, with no server behind it. To run your own copy, download that file and open it in a browser.
 
-Not affiliated with Caltrans, NOAA or the National Weather Service.
+It reads the public Caltrans camera lists, checks each still image only when its next update is due, and pauses slots that are off screen or in a background tab.
+
+## Credits
+
+- Cameras: [Caltrans CCTV data](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm)
+- Radar: [NOAA/National Weather Service](https://opengeo.ncep.noaa.gov/)
+- Map: [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+- Place search: [Photon](https://photon.komoot.io) by komoot
+- Driving routes: [FOSSGIS](https://routing.openstreetmap.de/about.html), using [OSRM](https://project-osrm.org)
+- Code libraries: [MapLibre GL JS](https://maplibre.org) and [hls.js](https://github.com/video-dev/hls.js)
+- Font: [Overpass](https://fonts.google.com/specimen/Overpass)
+
+Place search and routing are free community services with limited capacity. If you build something busier from this code, please use your own.
+
+Spotted a mistake on the map itself? You can [report or fix it on OpenStreetMap](https://www.openstreetmap.org/fixthemap).
